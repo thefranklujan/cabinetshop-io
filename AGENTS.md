@@ -6,9 +6,14 @@ surfaces in one Next.js app: the marketing site, the shop app under `/app/*`, an
 under `/platform/*`. `CLAUDE.md` is a symlink to this file.
 
 - **Repo:** thefranklujan/cabinetshop-io
-- **Production:** cabinetshop.io (domain per the README; verify in Vercel before any release),
-  deployed by Vercel from `main`. **A push to `main` deploys production, so every push to `main`
-  waits for Frank.** Work on a branch and open a pull request.
+- **Production:** cabinetshop.io. A push to `main` deploys nothing today: the live build was
+  uploaded by hand in July 2026, and the Vercel project (`app`, team craftedkitchens) is linked to
+  a different repo (`homeowners-rep`). Checked 2026-11-26: GitHub shows no deployments for this
+  repo. Any `vercel --prod` run, and any repair of that link, waits for Frank; once the link is
+  repaired a push to `main` will deploy, so update this line and the headquarters list then.
+- **Database changes** reach production as reviewed SQL applied to the Supabase project, with the
+  migration and its rollback kept in `supabase/migrations/`. Changing the live database waits for
+  Frank.
 - **Stack:** Next.js 14.2 (App Router), React 18, TypeScript, Supabase Auth (email and password;
   no Clerk), Supabase Postgres with row level security (no Airtable), Resend for outreach email,
   Tailwind 3.4, Lucide, Vercel. Supabase project ref `ibarpcoigmpnicljeyzu`.
