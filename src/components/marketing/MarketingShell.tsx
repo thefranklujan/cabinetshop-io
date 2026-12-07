@@ -13,7 +13,7 @@ export default function MarketingShell({ children }: { children: React.ReactNode
   return (
     <div className="min-h-screen bg-paper text-ink">
       <header className="sticky top-0 z-40 bg-surface border-b border-line">
-        <div className="max-w-[1240px] mx-auto px-7 py-4 flex items-center justify-between">
+        <div className="max-w-[1240px] mx-auto px-2 min-[375px]:px-7 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center">
             <Brand />
           </Link>
