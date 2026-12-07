@@ -62,9 +62,9 @@ export default function FollowupsPage() {
 
       {!loading && callbacks.length === 0 && needsNextStep.length === 0 && (
         <div className="card p-10 text-center max-w-xl">
-          <PhoneCall className="w-7 h-7 mx-auto mb-3 text-amber-500" />
+          <PhoneCall className="w-7 h-7 mx-auto mb-3 text-accent-deep" />
           <h2 className="text-lg font-bold mb-1">Who do you owe a call?</h2>
-          <p className="text-neutral-400 text-[14px] mb-5">
+          <p className="text-body text-[14px] mb-5">
             Add the last person who asked about cabinets and pick a day to call them back.
             They’ll show up here on that day.
           </p>
@@ -78,7 +78,7 @@ export default function FollowupsPage() {
           if (rows.length === 0) return null;
           return (
             <section key={g.key} aria-labelledby={`h-${g.key}`}>
-              <h2 id={`h-${g.key}`} className={`label ${g.key === "overdue" ? "!text-red-400" : ""}`}>
+              <h2 id={`h-${g.key}`} className={`label ${g.key === "overdue" ? "!text-danger" : ""}`}>
                 {g.title} · {rows.length}
               </h2>
               <ul className="space-y-2">
@@ -88,10 +88,10 @@ export default function FollowupsPage() {
                   return (
                     <li key={t.id} className="card p-3 sm:p-4 flex items-center gap-3">
                       <button className="flex-1 min-w-0 text-left min-h-[44px]" onClick={() => p && setOpenId(p.id)}>
-                        <div className="text-[15px] font-semibold text-white truncate">{c?.name ?? "No contact"}</div>
-                        <div className="text-[13px] text-neutral-400 truncate">{p?.name} · {t.title}</div>
-                        {p?.description && <div className="text-[12px] text-neutral-500 truncate">{p.description}</div>}
-                        <div className={`text-[12px] mt-0.5 ${g.key === "overdue" ? "text-red-400" : "text-neutral-500"}`}>
+                        <div className="text-[15px] font-semibold text-ink truncate">{c?.name ?? "No contact"}</div>
+                        <div className="text-[13px] text-body truncate">{p?.name} · {t.title}</div>
+                        {p?.description && <div className="text-[12px] text-muted truncate">{p.description}</div>}
+                        <div className={`text-[12px] mt-0.5 ${g.key === "overdue" ? "text-danger" : "text-muted"}`}>
                           {dayLabel(t.dueDate, today)}
                         </div>
                       </button>
@@ -123,8 +123,8 @@ export default function FollowupsPage() {
               {needsNextStep.map((p) => (
                 <li key={p.id}>
                   <button className="card p-3 sm:p-4 w-full text-left min-h-[44px] hover:border-amber-500/30" onClick={() => setOpenId(p.id)}>
-                    <div className="text-[15px] font-semibold text-white truncate">{clientOf(p.clientId)?.name ?? "No contact"}</div>
-                    <div className="text-[13px] text-neutral-400 truncate">{p.name} · pick a callback day</div>
+                    <div className="text-[15px] font-semibold text-ink truncate">{clientOf(p.clientId)?.name ?? "No contact"}</div>
+                    <div className="text-[13px] text-body truncate">{p.name} · pick a callback day</div>
                   </button>
                 </li>
               ))}

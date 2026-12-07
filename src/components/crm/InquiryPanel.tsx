@@ -84,10 +84,10 @@ export default function InquiryPanel({ projectId, onClose }: { projectId: string
     <Sheet title={p.name} onClose={onClose}>
       <div className="flex items-center justify-between gap-3 mb-5 -mt-2">
         <div className="min-w-0">
-          <div className="text-white font-semibold truncate">{client?.name ?? "No contact"}</div>
+          <div className="text-ink font-semibold truncate">{client?.name ?? "No contact"}</div>
           <span className={`chip mt-1 ${status === "won" ? "chip-accent" : ""}`}>{SALES_STATUS_LABELS[status]}</span>
           {p.wonAt && (
-            <span className="text-[12px] text-neutral-500 ml-2">
+            <span className="text-[12px] text-muted ml-2">
               Won {new Date(p.wonAt).toLocaleDateString()}{showMoney && p.wonAmount != null ? ` · agreed ${fmtMoney(p.wonAmount)}` : ""}
             </span>
           )}
@@ -99,15 +99,15 @@ export default function InquiryPanel({ projectId, onClose }: { projectId: string
 
       <section className="mb-6">
         <h3 className="label">Next callbacks</h3>
-        {open.length === 0 && <p className="text-[13px] text-neutral-500 mb-2">No callback scheduled.</p>}
+        {open.length === 0 && <p className="text-[13px] text-muted mb-2">No callback scheduled.</p>}
         <ul className="space-y-2 mb-3">
           {open.map((t) => (
-            <li key={t.id} className="flex flex-wrap items-center gap-2 bg-[#0f0f0f] border border-line rounded-lg p-2">
+            <li key={t.id} className="flex flex-wrap items-center gap-2 bg-surface-2 border border-line rounded-lg p-2">
               <div className="basis-full sm:basis-0 sm:flex-1 min-w-0 pl-1">
-                <div className="text-[14px] text-white truncate">
-                  {t.title}{showMoney && t.ownerUserId && members.length > 1 ? <span className="text-neutral-500"> · {memberEmail(t.ownerUserId)}</span> : null}
+                <div className="text-[14px] text-ink truncate">
+                  {t.title}{showMoney && t.ownerUserId && members.length > 1 ? <span className="text-muted"> · {memberEmail(t.ownerUserId)}</span> : null}
                 </div>
-                <div className={`text-[12px] ${t.dueDate && t.dueDate < today ? "text-red-400" : "text-neutral-500"}`}>
+                <div className={`text-[12px] ${t.dueDate && t.dueDate < today ? "text-danger" : "text-muted"}`}>
                   {t.dueDate ? dayLabel(t.dueDate, today) : "No date"}
                 </div>
               </div>
@@ -227,14 +227,14 @@ export default function InquiryPanel({ projectId, onClose }: { projectId: string
       )}
       {canWrite && status === "lost" && (
         <div className="border-t border-line pt-5">
-          {p.lostReason && <p className="text-[13px] text-neutral-400 mb-3">Lost: {p.lostReason}</p>}
+          {p.lostReason && <p className="text-[13px] text-body mb-3">Lost: {p.lostReason}</p>}
           <button className="btn min-h-[44px]" disabled={busy} onClick={() => run(() => updateProject(p.id, { salesStatus: "contacted" }), "Reopened.")}>
             <RotateCcw className="w-4 h-4" /> Reopen
           </button>
         </div>
       )}
 
-      {note && <p role="status" className="mt-4 text-[13px] text-neutral-300">{note}</p>}
+      {note && <p role="status" className="mt-4 text-[13px] text-body">{note}</p>}
 
       {showMoney && estimates.length > 0 && (
         <section className="mt-6 border-t border-line pt-5">
@@ -243,12 +243,12 @@ export default function InquiryPanel({ projectId, onClose }: { projectId: string
             {estimates.map((a) => {
               const from = a.detail.from as number | null, to = a.detail.to as number | null;
               return (
-                <li key={a.id} className="text-[13px] text-neutral-400 flex justify-between gap-3">
+                <li key={a.id} className="text-[13px] text-body flex justify-between gap-3">
                   <span className="truncate">
                     {a.verb === "estimate_logged" ? `Estimate ${fmtMoney(to)}` : `Revised ${fmtMoney(from)} → ${fmtMoney(to)}`}
                     {a.actorUserId && members.length > 1 ? ` · ${memberEmail(a.actorUserId) ?? ""}` : ""}
                   </span>
-                  <span className="text-neutral-600 shrink-0">{new Date(a.createdAt).toLocaleDateString()}</span>
+                  <span className="text-muted shrink-0">{new Date(a.createdAt).toLocaleDateString()}</span>
                 </li>
               );
             })}
@@ -261,9 +261,9 @@ export default function InquiryPanel({ projectId, onClose }: { projectId: string
           <h3 className="label">History</h3>
           <ul className="space-y-1.5">
             {done.map((t) => (
-              <li key={t.id} className="text-[13px] text-neutral-400 flex justify-between gap-3">
-                <span className="truncate"><CheckCircle2 className="w-3.5 h-3.5 inline mr-1.5 text-emerald-500" />{t.title}</span>
-                <span className="text-neutral-600 shrink-0">{t.doneAt ? new Date(t.doneAt).toLocaleDateString() : ""}</span>
+              <li key={t.id} className="text-[13px] text-body flex justify-between gap-3">
+                <span className="truncate"><CheckCircle2 className="w-3.5 h-3.5 inline mr-1.5 text-ok" />{t.title}</span>
+                <span className="text-muted shrink-0">{t.doneAt ? new Date(t.doneAt).toLocaleDateString() : ""}</span>
               </li>
             ))}
           </ul>

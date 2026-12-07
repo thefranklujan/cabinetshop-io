@@ -94,9 +94,9 @@ export default function NewInquiryDialog({
             <input className={TOUCH_INPUT} value={form.callbackTitle} onChange={set("callbackTitle")} placeholder="Call back" />
           </Field>
         </div>
-        <p className="text-[12px] text-neutral-500">Clear the date to save it under “Needs a next step”.</p>
+        <p className="text-[12px] text-muted">Clear the date to save it under “Needs a next step”.</p>
       </div>
-      {error && <p role="alert" className="mt-4 text-[13px] text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-[13px] text-danger">{error}</p>}
       <div className="flex gap-2 justify-end mt-6">
         <button className="btn min-h-[44px]" onClick={onClose}>Cancel</button>
         <button className="btn btn-primary min-h-[44px]" onClick={save} disabled={saving} aria-busy={saving}>

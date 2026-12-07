@@ -24,15 +24,15 @@ export default function Features() {
     <>
       <section className="border-b border-line py-24">
         <div className="max-w-[1240px] mx-auto px-7">
-          <span className="inline-flex items-center gap-2 text-[11px] tracking-widest uppercase text-amber-500 border border-amber-900/50 bg-amber-500/10 px-4 py-2 rounded-full font-semibold">
+          <span className="inline-flex items-center gap-2 text-[11px] tracking-widest uppercase text-accent-deep border border-amber-500/40 bg-amber-500/10 px-4 py-2 rounded-full font-semibold">
             ● Features
           </span>
           <h1 className="text-[clamp(40px,5.6vw,76px)] font-extrabold leading-[0.97] tracking-tight mt-6 max-w-[920px]">
             15 modules.
             <br />
-            <span className="text-amber-500">One operating system.</span>
+            <span className="text-accent-deep">One operating system.</span>
           </h1>
-          <p className="text-[18px] text-neutral-400 max-w-[640px] mt-6">
+          <p className="text-[18px] text-body max-w-[640px] mt-6">
             Designed with real cabinet shops in mind. Every screen serves a job that's actually happening on your shop floor right now.
           </p>
         </div>
@@ -45,12 +45,12 @@ export default function Features() {
             return (
               <div key={f.t} className="card p-7 hover:border-amber-500/30 transition">
                 <div className="flex gap-5">
-                  <div className="w-12 h-12 rounded-lg bg-amber-500/10 border border-amber-500/25 grid place-items-center text-amber-500 shrink-0">
+                  <div className="w-12 h-12 rounded-lg bg-amber-500/10 border border-amber-500/25 grid place-items-center text-accent-deep shrink-0">
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="text-[18px] font-bold mb-2">{f.t}</div>
-                    <div className="text-[14px] text-neutral-500 leading-relaxed">{f.d}</div>
+                    <div className="text-[14px] text-muted leading-relaxed">{f.d}</div>
                   </div>
                 </div>
               </div>
@@ -61,11 +61,11 @@ export default function Features() {
 
       <section className="border-t border-line py-24 text-center">
         <div className="max-w-[700px] mx-auto px-7">
-          <Zap className="w-8 h-8 text-amber-500 mx-auto mb-5" />
+          <Zap className="w-8 h-8 text-accent-deep mx-auto mb-5" />
           <h2 className="text-[clamp(28px,3.6vw,44px)] font-extrabold tracking-tight">
             Try it on your own shop in 60 seconds.
           </h2>
-          <p className="text-neutral-400 mt-4">Free while we are in pilot. No credit card.</p>
+          <p className="text-body mt-4">Free while we are in pilot. No credit card.</p>
           <Link
             href="/sign-up"
             className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-ink font-bold px-7 py-4 rounded-lg mt-8 transition"

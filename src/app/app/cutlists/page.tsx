@@ -21,7 +21,7 @@ export default function CutListsPage() {
       />
 
       {projects.length === 0 && (
-        <div className="card p-12 text-center text-neutral-500 text-[13px]">
+        <div className="card p-12 text-center text-muted text-[13px]">
           Cut lists live under jobs. Create your first project and its parts list starts here.
         </div>
       )}
@@ -36,9 +36,9 @@ export default function CutListsPage() {
         </select>
         {project && (
           <div className="mt-4 flex gap-6 text-[13px]">
-            <div><span className="text-neutral-500">Stage:</span> <span className="text-amber-500 font-semibold">{project.stage}</span></div>
-            <div><span className="text-neutral-500">Parts:</span> <span className="font-bold text-white">{items.length}</span></div>
-            <div><span className="text-neutral-500">Complete:</span> <span className="text-emerald-400 font-bold">{done} / {items.length}</span></div>
+            <div><span className="text-muted">Stage:</span> <span className="text-accent-deep font-semibold">{project.stage}</span></div>
+            <div><span className="text-muted">Parts:</span> <span className="font-bold text-ink">{items.length}</span></div>
+            <div><span className="text-muted">Complete:</span> <span className="text-ok font-bold">{done} / {items.length}</span></div>
           </div>
         )}
       </div>
@@ -74,25 +74,25 @@ export default function CutListsPage() {
           </thead>
           <tbody>
             {items.map((i) => (
-              <tr key={i.id} className={i.done ? "opacity-50" : ""}>
+              <tr key={i.id} className={i.done ? "bg-surface-2" : ""}>
                 <td>
                   <button
                     onClick={() => toggleCutListItem(i.id)}
                     disabled={!canWrite}
-                    className={`w-6 h-6 rounded border-2 grid place-items-center disabled:opacity-60 ${i.done ? "bg-amber-500 border-amber-500" : "border-neutral-700"}`}
+                    className={`w-6 h-6 rounded border-2 grid place-items-center disabled:opacity-60 ${i.done ? "bg-amber-500 border-amber-500" : "border-line-strong"}`}
                   >
                     {i.done && <Check className="w-3.5 h-3.5 text-ink" />}
                   </button>
                 </td>
-                <td className={`font-semibold ${i.done ? "line-through" : "text-white"}`}>{i.part}</td>
+                <td className={`font-semibold ${i.done ? "line-through" : "text-ink"}`}>{i.part}</td>
                 <td>{i.material}</td>
-                <td className="font-bold text-amber-500">×{i.qty}</td>
+                <td className="font-bold text-accent-deep">×{i.qty}</td>
                 <td>{i.length}"</td>
                 <td>{i.width}"</td>
                 <td>{i.thickness}"</td>
                 <td>
                   {canManage && (
-                    <button className="text-neutral-700 hover:text-red-400" onClick={() => deleteCutListItem(i.id)}>
+                    <button className="text-muted hover:text-danger" onClick={() => deleteCutListItem(i.id)}>
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
@@ -100,7 +100,7 @@ export default function CutListsPage() {
               </tr>
             ))}
             {items.length === 0 && (
-              <tr><td colSpan={8} className="text-center py-10 text-neutral-600">No parts on this cut list yet.</td></tr>
+              <tr><td colSpan={8} className="text-center py-10 text-muted">No parts on this cut list yet.</td></tr>
             )}
           </tbody>
         </table>

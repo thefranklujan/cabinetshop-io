@@ -65,7 +65,7 @@ export default function TemplateManager() {
     <div className="card p-6 mt-6">
       <div className="flex items-center justify-between mb-2 flex-wrap gap-3">
         <h2 className="text-[15px] font-bold flex items-center gap-2">
-          <ClipboardList className="w-4 h-4 text-amber-500" /> Job Templates
+          <ClipboardList className="w-4 h-4 text-accent-deep" /> Job Templates
         </h2>
         {canManage && (
           <div className="flex gap-2">
@@ -85,13 +85,13 @@ export default function TemplateManager() {
           </div>
         )}
       </div>
-      <p className="text-[13px] text-neutral-500 mb-5">
+      <p className="text-[13px] text-muted mb-5">
         Standard work per job type: the tasks, checklist items, and gate settings a new job starts with.
         Applying a template copies everything onto the job, so editing here never changes existing jobs.
       </p>
 
       {creating && (
-        <div className="rounded-lg border border-neutral-900 bg-[#0f0f0f] p-4 mb-4 flex gap-2 flex-wrap items-center">
+        <div className="rounded-lg border border-line bg-surface-2 p-4 mb-4 flex gap-2 flex-wrap items-center">
           <input
             className="input flex-1 min-w-[220px]"
             value={newName}
@@ -115,7 +115,7 @@ export default function TemplateManager() {
       )}
 
       {templates.length === 0 && !creating ? (
-        <div className="text-[13px] text-neutral-600 py-6 text-center">
+        <div className="text-[13px] text-muted py-6 text-center">
           No templates yet. Install the starter set to give every job type its standard gates, checklist, and task pack.
         </div>
       ) : (
@@ -124,38 +124,38 @@ export default function TemplateManager() {
             const items = templateItems.filter((i) => i.templateId === t.id);
             const open = expanded === t.id;
             return (
-              <div key={t.id} className="rounded-lg border border-neutral-900 bg-[#0f0f0f]">
+              <div key={t.id} className="rounded-lg border border-line bg-surface-2">
                 <button
                   className="w-full flex items-center justify-between px-4 py-3 text-left"
                   onClick={() => { setExpanded(open ? null : t.id); setItemForm(emptyItem); }}
                 >
-                  <span className="text-[14px] font-semibold text-white">{t.name}</span>
-                  <span className="text-[12px] text-neutral-500">
+                  <span className="text-[14px] font-semibold text-ink">{t.name}</span>
+                  <span className="text-[12px] text-muted">
                     {items.length} item{items.length === 1 ? "" : "s"} {open ? "▾" : "▸"}
                   </span>
                 </button>
                 {open && (
-                  <div className="px-4 pb-4 border-t border-neutral-900">
+                  <div className="px-4 pb-4 border-t border-line">
                     <div className="space-y-1 mt-3 mb-4">
                       {items.map((i) => (
-                        <div key={i.id} className="flex items-center gap-3 py-1.5 border-b border-neutral-900 last:border-0">
-                          <span className={`chip shrink-0 ${i.kind === "gate" ? "text-amber-500 border-amber-500/30" : i.kind === "checklist" ? "text-sky-400 border-sky-500/30" : "text-neutral-400"}`}>
+                        <div key={i.id} className="flex items-center gap-3 py-1.5 border-b border-line last:border-0">
+                          <span className={`chip shrink-0 ${i.kind === "gate" ? "text-accent-deep border-amber-500/30" : i.kind === "checklist" ? "text-info border-info/30" : "text-body"}`}>
                             {i.kind}
                           </span>
-                          <span className="flex-1 text-[13px] text-neutral-300 min-w-0 truncate">{itemSummary(i)}</span>
+                          <span className="flex-1 text-[13px] text-body min-w-0 truncate">{itemSummary(i)}</span>
                           {canManage && (
-                            <button onClick={() => deleteTemplateItem(i.id)} className="text-neutral-700 hover:text-red-400">
+                            <button onClick={() => deleteTemplateItem(i.id)} className="text-muted hover:text-danger">
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}
                         </div>
                       ))}
-                      {items.length === 0 && <div className="text-[12px] text-neutral-600 py-2">Empty template.</div>}
+                      {items.length === 0 && <div className="text-[12px] text-muted py-2">Empty template.</div>}
                     </div>
 
                     {canManage && (
                       <>
-                        <div className="flex gap-2 flex-wrap items-end rounded-lg border border-neutral-900 p-3">
+                        <div className="flex gap-2 flex-wrap items-end rounded-lg border border-line p-3">
                           <div>
                             <div className="label">Add</div>
                             <select className="input" value={itemForm.kind} onChange={(e) => setItemForm({ ...emptyItem, kind: e.target.value as any })}>
@@ -189,7 +189,7 @@ export default function TemplateManager() {
                                 <div className="label">Checklist item</div>
                                 <input className="input" value={itemForm.label} onChange={(e) => setItemForm({ ...itemForm, label: e.target.value })} placeholder="Submittals approved by GC" />
                               </div>
-                              <label className="flex items-center gap-2 text-[13px] text-neutral-300 pb-2.5 cursor-pointer">
+                              <label className="flex items-center gap-2 text-[13px] text-body pb-2.5 cursor-pointer">
                                 <input type="checkbox" checked={itemForm.required} onChange={(e) => setItemForm({ ...itemForm, required: e.target.checked })} />
                                 Required for release
                               </label>
@@ -229,7 +229,7 @@ export default function TemplateManager() {
                             <Pencil className="w-3.5 h-3.5" /> Rename
                           </button>
                           <button
-                            className="btn text-red-400"
+                            className="btn text-danger"
                             onClick={() => {
                               if (confirm(`Delete template "${t.name}"? Existing jobs keep their copies.`)) deleteTemplate(t.id);
                             }}
@@ -247,7 +247,7 @@ export default function TemplateManager() {
         </div>
       )}
 
-      <p className="text-[11px] text-neutral-600 mt-5 border-t border-neutral-900 pt-4 flex items-center gap-1.5">
+      <p className="text-[11px] text-muted mt-5 border-t border-line pt-4 flex items-center gap-1.5">
         <ShieldCheck className="w-3.5 h-3.5" />
         Gate settings in a template override the standard defaults for jobs created from it. The nine standard gates always exist on every job.
       </p>

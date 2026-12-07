@@ -48,19 +48,19 @@ export default function FeedbackButton({ workspaceId, workspaceName, userEmail }
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 hover:text-neutral-400 transition"
+        className="flex items-center gap-1.5 hover:text-body transition"
         title="Report a bug or send an idea"
       >
         <MessageSquarePlus className="w-3.5 h-3.5" /> Report an issue
       </button>
 
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={close}>
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onClick={close}>
           <div className="card max-w-md w-full p-7" onClick={(e) => e.stopPropagation()}>
             {state === "sent" ? (
               <>
                 <h2 className="text-xl font-bold mb-2">Got it. Thank you!</h2>
-                <p className="text-[13px] text-neutral-400 mb-6">
+                <p className="text-[13px] text-body mb-6">
                   Your report went straight to the CabinetShop.io team. We read every one,
                   usually the same day.
                 </p>
@@ -72,7 +72,7 @@ export default function FeedbackButton({ workspaceId, workspaceName, userEmail }
             ) : (
               <>
                 <h2 className="text-xl font-bold mb-1">Report an issue</h2>
-                <p className="text-[13px] text-neutral-500 mb-5">
+                <p className="text-[13px] text-muted mb-5">
                   Found a bug? Something confusing? Want a feature? Tell us — it goes straight to the team.
                 </p>
                 <div className="space-y-4">
@@ -93,7 +93,7 @@ export default function FeedbackButton({ workspaceId, workspaceName, userEmail }
                       placeholder="What did you do, what did you expect, and what happened instead?"
                     />
                   </div>
-                  {state === "error" && <div className="text-red-400 text-[12px]">Could not send: {err}</div>}
+                  {state === "error" && <div className="text-danger text-[12px]">Could not send: {err}</div>}
                 </div>
                 <div className="flex gap-2 justify-end mt-6">
                   <button className="btn" onClick={close}>Cancel</button>

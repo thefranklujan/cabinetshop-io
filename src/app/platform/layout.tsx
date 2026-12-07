@@ -14,18 +14,18 @@ export default async function PlatformLayout({ children }: { children: React.Rea
   if (!isAdmin) redirect("/app");
 
   return (
-    <div className="min-h-screen bg-ink text-paper flex">
+    <div className="min-h-screen bg-paper text-ink flex">
       <PlatformSidebar userEmail={user.email || ""} />
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-[60px] border-b border-line bg-[#0b0b0b]/80 backdrop-blur sticky top-0 z-20 flex items-center justify-between px-6 lg:px-8">
+        <header className="h-[60px] border-b border-line bg-surface sticky top-0 z-20 flex items-center justify-between px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <span className="text-[10px] uppercase tracking-widest font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30 px-2.5 py-1 rounded">
+            <span className="text-[10px] uppercase tracking-widest font-bold bg-amber-500/15 text-accent-deep border border-amber-500/30 px-2.5 py-1 rounded">
               Platform Admin
             </span>
           </div>
-          <div className="flex items-center gap-4 text-[12px] text-neutral-500">
+          <div className="flex items-center gap-4 text-[12px] text-muted">
             <span>{user.email}</span>
-            <Link href="/app" className="text-amber-500 hover:underline font-semibold">
+            <Link href="/app" className="text-accent-deep hover:underline font-semibold">
               Exit to my shop
             </Link>
           </div>

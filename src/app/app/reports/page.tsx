@@ -34,10 +34,10 @@ export default function ReportsPage() {
       <PageHeader title="Reports & KPIs" sub="Numbers that actually run a cabinet shop." />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
-        <div className="card p-5"><div className="label">Booked Work</div><div className="text-2xl font-extrabold text-amber-500">{fmtMoney(totalContract)}</div><div className="text-[11px] text-neutral-500 mt-1">Won jobs. Open estimates: {fmtMoney(open.total)}{open.unknown ? ` + ${open.unknown} unpriced` : ""}</div></div>
-        <div className="card p-5"><div className="label">Cash Collected</div><div className="text-2xl font-extrabold text-emerald-400">{fmtMoney(totalCollected)}</div></div>
-        <div className="card p-5"><div className="label">Inventory On Hand</div><div className="text-2xl font-extrabold text-white">{fmtMoney(inventoryValue)}</div></div>
-        <div className="card p-5"><div className="label">Shop Hours Logged</div><div className="text-2xl font-extrabold text-white">{totalHours.toFixed(1)}h</div></div>
+        <div className="card p-5"><div className="label">Booked Work</div><div className="text-2xl font-extrabold text-accent-deep">{fmtMoney(totalContract)}</div><div className="text-[11px] text-muted mt-1">Won jobs. Open estimates: {fmtMoney(open.total)}{open.unknown ? ` + ${open.unknown} unpriced` : ""}</div></div>
+        <div className="card p-5"><div className="label">Cash Collected</div><div className="text-2xl font-extrabold text-ok">{fmtMoney(totalCollected)}</div></div>
+        <div className="card p-5"><div className="label">Inventory On Hand</div><div className="text-2xl font-extrabold text-ink">{fmtMoney(inventoryValue)}</div></div>
+        <div className="card p-5"><div className="label">Shop Hours Logged</div><div className="text-2xl font-extrabold text-ink">{totalHours.toFixed(1)}h</div></div>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
@@ -45,17 +45,17 @@ export default function ReportsPage() {
           <h2 className="text-[15px] font-bold mb-5">Revenue by Client</h2>
           <div className="space-y-3">
             {revenueByClient.length === 0 && (
-              <div className="text-[13px] text-neutral-600 py-6 text-center">
+              <div className="text-[13px] text-muted py-6 text-center">
                 No client revenue yet. This fills in as jobs get contract totals.
               </div>
             )}
             {revenueByClient.map((r) => (
               <div key={r.name}>
                 <div className="flex justify-between text-[12px] mb-1">
-                  <span className="text-neutral-300 font-medium">{r.name}</span>
-                  <span className="text-amber-500 font-bold">{fmtMoney(r.total)}</span>
+                  <span className="text-body font-medium">{r.name}</span>
+                  <span className="text-accent-deep font-bold">{fmtMoney(r.total)}</span>
                 </div>
-                <div className="h-2 bg-neutral-900 rounded overflow-hidden">
+                <div className="h-2 bg-surface-2 rounded overflow-hidden">
                   <div className="h-full bg-amber-500/80" style={{ width: `${(r.total / maxRev) * 100}%` }} />
                 </div>
               </div>
@@ -69,10 +69,10 @@ export default function ReportsPage() {
             {stageValue.map((s) => (
               <div key={s.stage}>
                 <div className="flex justify-between text-[12px] mb-1">
-                  <span className="text-neutral-300 font-medium">{s.stage}</span>
-                  <span className="text-amber-500 font-bold">{fmtMoney(s.value)}</span>
+                  <span className="text-body font-medium">{s.stage}</span>
+                  <span className="text-accent-deep font-bold">{fmtMoney(s.value)}</span>
                 </div>
-                <div className="h-2 bg-neutral-900 rounded overflow-hidden">
+                <div className="h-2 bg-surface-2 rounded overflow-hidden">
                   <div className="h-full bg-amber-500/80" style={{ width: `${(s.value / maxStage) * 100}%` }} />
                 </div>
               </div>

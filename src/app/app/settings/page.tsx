@@ -96,7 +96,7 @@ export default function SettingsPage() {
       <PageHeader title="Settings" sub="Shop information and shop-wide defaults." />
 
       {ro && (
-        <div className="card p-4 mb-6 text-[13px] text-neutral-400 border-amber-500/20">
+        <div className="card p-4 mb-6 text-[13px] text-body border-amber-500/20">
           Settings are managed by the shop owner and admins. You have read-only access.
         </div>
       )}
@@ -104,7 +104,7 @@ export default function SettingsPage() {
       {msg && (
         <div
           className={`card p-3 mb-6 text-[13px] flex items-center gap-2 ${
-            msg.type === "ok" ? "text-emerald-400 border-emerald-500/30" : "text-red-400 border-red-500/30"
+            msg.type === "ok" ? "text-ok border-ok/30" : "text-danger border-danger/30"
           }`}
         >
           {msg.type === "ok" ? <Check className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
@@ -116,7 +116,7 @@ export default function SettingsPage() {
         <div className="card p-6">
           <h2 className="text-[15px] font-bold mb-5">Shop Information</h2>
           {loading ? (
-            <div className="flex items-center gap-2 text-neutral-500 text-[13px] py-8 justify-center">
+            <div className="flex items-center gap-2 text-muted text-[13px] py-8 justify-center">
               <Loader2 className="w-4 h-4 animate-spin" /> Loading settings…
             </div>
           ) : (
@@ -166,13 +166,13 @@ export default function SettingsPage() {
 
         <div className="card p-6">
           <h2 className="text-[15px] font-bold mb-5">Production Stages</h2>
-          <p className="text-[13px] text-neutral-500 mb-4">CabinetShop.io ships with 13 stages tuned for custom cabinet shops.</p>
+          <p className="text-[13px] text-muted mb-4">CabinetShop.io ships with 13 stages tuned for custom cabinet shops.</p>
           <div className="flex flex-wrap gap-2">
             {["Quote","Design","Approved","Materials","Cut/CNC","Assembly","Sanding","Finish","QC","Delivery","Install","Punch List","Complete"].map((s) => (
               <span key={s} className="chip">{s}</span>
             ))}
           </div>
-          <p className="text-[11px] text-neutral-600 mt-5 border-t border-neutral-900 pt-4">
+          <p className="text-[11px] text-muted mt-5 border-t border-line pt-4">
             Editable production stages are coming in a later release.
           </p>
         </div>

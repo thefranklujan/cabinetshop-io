@@ -98,7 +98,7 @@ export default function ProjectsPage() {
       {/* Filters */}
       <div className="flex gap-3 mb-5 flex-wrap">
         <div className="relative flex-1 min-w-[240px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -142,15 +142,15 @@ export default function ProjectsPage() {
               const c = clients.find((x) => x.id === p.clientId);
               return (
                 <tr key={p.id}>
-                  <td className="font-mono text-[12px] text-amber-500">{p.jobNumber}</td>
-                  <td className="font-semibold text-white">{p.name}</td>
+                  <td className="font-mono text-[12px] text-accent-deep">{p.jobNumber}</td>
+                  <td className="font-semibold text-ink">{p.name}</td>
                   <td>{c?.name || "—"}</td>
                   <td>
                     <select
                       value={p.stage}
                       disabled={!canWrite}
                       onChange={(e) => requestStageChange(p, e.target.value as Stage)}
-                      className="bg-transparent border border-neutral-800 rounded px-2 py-1 text-[12px] text-amber-500 font-semibold disabled:opacity-60"
+                      className="bg-transparent border border-line rounded px-2 py-1 text-[12px] text-accent-deep font-semibold disabled:opacity-60"
                     >
                       {STAGES.map((s) => (
                         <option key={s} value={s}>
@@ -165,16 +165,16 @@ export default function ProjectsPage() {
                   <td>
                     <span className="chip">{p.priority}</span>
                   </td>
-                  <td className="font-bold text-white">{fmtMoney(p.contractTotal)}</td>
-                  <td className="text-emerald-400">{fmtMoney(p.paid)}</td>
-                  <td className="text-neutral-500">{p.dueDate}</td>
+                  <td className="font-bold text-ink">{fmtMoney(p.contractTotal)}</td>
+                  <td className="text-ok">{fmtMoney(p.paid)}</td>
+                  <td className="text-muted">{p.dueDate}</td>
                   <td>
                     {canManage && (
                       <button
                         onClick={() => {
                           if (confirm(`Delete ${p.name}?`)) deleteProject(p.id);
                         }}
-                        className="text-neutral-600 hover:text-red-400"
+                        className="text-muted hover:text-danger"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -185,7 +185,7 @@ export default function ProjectsPage() {
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={10} className="text-center py-10 text-neutral-600">
+                <td colSpan={10} className="text-center py-10 text-muted">
                   No projects match.
                 </td>
               </tr>
@@ -198,7 +198,7 @@ export default function ProjectsPage() {
 
       {/* Modal */}
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
           <div className="card max-w-2xl w-full p-7" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold mb-5">New Project</h2>
             {templates.length > 0 && (
@@ -210,7 +210,7 @@ export default function ProjectsPage() {
                     <option key={t.id} value={t.id}>{t.name}</option>
                   ))}
                 </select>
-                <p className="text-[11px] text-neutral-600 mt-1.5">
+                <p className="text-[11px] text-muted mt-1.5">
                   Copies the template&apos;s tasks, checklist items, and gate settings onto this job. Templates are managed in Settings.
                 </p>
               </div>

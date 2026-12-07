@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Brand from "@/components/Brand";
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignIn() {
@@ -36,19 +37,16 @@ export default function SignIn() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-6 bg-ink">
+    <main className="min-h-screen flex items-center justify-center px-6 bg-paper">
       <div className="w-full max-w-md">
-        <Link href="/" className="flex items-center gap-2.5 font-extrabold text-[18px] mb-10 justify-center">
-          <span className="w-8 h-8 rounded-md bg-ink border border-neutral-800 grid place-items-center">
-            <span className="block w-3.5 h-0.5 bg-amber-500 shadow-[0_4px_0_#f59e0b,0_-4px_0_#f59e0b]" />
-          </span>
-          CabinetShop<span className="text-amber-500">.io</span>
+        <Link href="/" className="flex items-center mb-10 justify-center">
+          <Brand />
         </Link>
         <div className="card p-8">
           <h1 className="text-2xl font-extrabold mb-1">Sign in</h1>
-          <p className="text-neutral-500 text-[13px] mb-6">Welcome back to your shop.</p>
+          <p className="text-muted text-[13px] mb-6">Welcome back to your shop.</p>
           {needsConfirm && (
-            <div className="mb-5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-[13px] text-amber-400">
+            <div className="mb-5 rounded-lg border border-warn/30 bg-warn/10 px-4 py-3 text-warn">
               Almost there. Check your email for a confirmation link, then sign in below.
             </div>
           )}
@@ -61,14 +59,14 @@ export default function SignIn() {
               <div className="label">Password</div>
               <input type="password" required className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
-            {err && <div className="text-red-400 text-[12px]">{err}</div>}
+            {err && <div className="text-danger text-[12px]">{err}</div>}
             <button type="submit" className="btn btn-primary w-full justify-center" disabled={loading}>
               {loading ? "Signing in…" : "Sign In →"}
             </button>
           </form>
-          <div className="mt-6 text-center text-[12px] text-neutral-500">
+          <div className="mt-6 text-center text-[12px] text-muted">
             New shop?{" "}
-            <Link href="/sign-up" className="text-amber-500 font-semibold">
+            <Link href="/sign-up" className="text-accent-deep font-semibold">
               Create account
             </Link>
           </div>

@@ -60,15 +60,15 @@ export default function Pricing() {
     <>
       <section className="border-b border-line py-24 text-center">
         <div className="max-w-[920px] mx-auto px-7">
-          <span className="inline-flex items-center gap-2 text-[11px] tracking-widest uppercase text-amber-500 border border-amber-900/50 bg-amber-500/10 px-4 py-2 rounded-full font-semibold">
+          <span className="inline-flex items-center gap-2 text-[11px] tracking-widest uppercase text-accent-deep border border-amber-500/40 bg-amber-500/10 px-4 py-2 rounded-full font-semibold">
             ● Pricing
           </span>
           <h1 className="text-[clamp(42px,5.6vw,80px)] font-extrabold leading-[0.97] tracking-tight mt-6">
             Free in pilot.
             <br />
-            <span className="text-amber-500">Flat rate after.</span>
+            <span className="text-accent-deep">Flat rate after.</span>
           </h1>
-          <p className="text-[18px] text-neutral-400 mt-6 max-w-[600px] mx-auto">
+          <p className="text-[18px] text-body mt-6 max-w-[600px] mx-auto">
             CabinetShop.io is in pilot. Everything is free while we prove it in real shops. When billing launches, you pay for the shop, not every person in it.
           </p>
         </div>
@@ -76,22 +76,22 @@ export default function Pricing() {
 
       <section className="py-20">
         <div className="max-w-[1240px] mx-auto px-7 grid md:grid-cols-3 gap-5">
-          <div className="card p-8 border-amber-500/60 bg-gradient-to-b from-amber-500/[.06] to-transparent relative md:col-span-1">
+          <div className="card p-8 border-amber-500/60 relative md:col-span-1">
             <span className="absolute -top-3 left-8 bg-amber-500 text-ink text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full">
               Available now
             </span>
             <div className="text-[18px] font-bold">Pilot</div>
             <div className="flex items-baseline gap-1 mt-3">
               <span className="text-[44px] font-extrabold tracking-tight">$0</span>
-              <span className="text-neutral-500 text-[14px]">during the pilot</span>
+              <span className="text-muted text-[14px]">during the pilot</span>
             </div>
-            <p className="text-[13px] text-neutral-500 mt-2">
+            <p className="text-[13px] text-muted mt-2">
               Full product, real support, no credit card.
             </p>
             <ul className="mt-6 space-y-2.5">
               {PILOT_FEATURES.map((f) => (
-                <li key={f} className="flex gap-2 text-[13.5px] text-neutral-300">
-                  <Check className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" /> {f}
+                <li key={f} className="flex gap-2 text-[13.5px] text-body">
+                  <Check className="w-4 h-4 text-accent-deep shrink-0 mt-0.5" /> {f}
                 </li>
               ))}
             </ul>
@@ -104,10 +104,10 @@ export default function Pricing() {
           </div>
 
           <div className="md:col-span-2 card p-8">
-            <div className="text-[11px] uppercase tracking-widest text-neutral-500 font-bold">
+            <div className="text-[11px] uppercase tracking-widest text-muted font-bold">
               Planned pricing, once billing launches
             </div>
-            <p className="text-[13px] text-neutral-500 mt-2 max-w-lg">
+            <p className="text-[13px] text-muted mt-2 max-w-lg">
               Published now so there are no surprises later. These plans are not for sale yet, and pilot shops hear from us before anything changes.
             </p>
             <div className="grid sm:grid-cols-2 gap-5 mt-6">
@@ -116,13 +116,13 @@ export default function Pricing() {
                   <div className="text-[16px] font-bold">{p.name}</div>
                   <div className="flex items-baseline gap-1 mt-2">
                     <span className="text-[32px] font-extrabold tracking-tight">{p.price}</span>
-                    <span className="text-neutral-500 text-[13px]">{p.period}</span>
+                    <span className="text-muted text-[13px]">{p.period}</span>
                   </div>
-                  <p className="text-[13px] text-neutral-500 mt-2">{p.blurb}</p>
+                  <p className="text-[13px] text-muted mt-2">{p.blurb}</p>
                 </div>
               ))}
             </div>
-            <p className="text-[12px] text-neutral-600 mt-6">
+            <p className="text-[12px] text-muted mt-6">
               No per-seat charges. No credit card during the pilot. Cancel by emailing us and your data stays exportable.
             </p>
           </div>
@@ -138,7 +138,7 @@ export default function Pricing() {
             {FAQ.map((f) => (
               <div key={f.q} className="card p-6">
                 <div className="font-bold text-[15px] mb-2">{f.q}</div>
-                <div className="text-[14px] text-neutral-500 leading-relaxed">{f.a}</div>
+                <div className="text-[14px] text-muted leading-relaxed">{f.a}</div>
               </div>
             ))}
           </div>

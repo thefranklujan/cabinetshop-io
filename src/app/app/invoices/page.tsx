@@ -5,10 +5,10 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 const STATUS: Record<string, string> = {
-  Draft: "text-neutral-400",
-  Sent: "text-blue-400",
-  Paid: "text-emerald-400",
-  Overdue: "text-red-400",
+  Draft: "text-body",
+  Sent: "text-info",
+  Paid: "text-ok",
+  Overdue: "text-danger",
 };
 
 export default function InvoicesPage() {
@@ -34,10 +34,10 @@ export default function InvoicesPage() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        <div className="card p-4"><div className="label">Paid</div><div className="text-2xl font-extrabold text-emerald-400">{fmtMoney(totals.paid)}</div></div>
-        <div className="card p-4"><div className="label">Sent</div><div className="text-2xl font-extrabold text-blue-400">{fmtMoney(totals.sent)}</div></div>
-        <div className="card p-4"><div className="label">Overdue</div><div className="text-2xl font-extrabold text-red-400">{fmtMoney(totals.overdue)}</div></div>
-        <div className="card p-4"><div className="label">Draft</div><div className="text-2xl font-extrabold text-neutral-400">{fmtMoney(totals.draft)}</div></div>
+        <div className="card p-4"><div className="label">Paid</div><div className="text-2xl font-extrabold text-ok">{fmtMoney(totals.paid)}</div></div>
+        <div className="card p-4"><div className="label">Sent</div><div className="text-2xl font-extrabold text-info">{fmtMoney(totals.sent)}</div></div>
+        <div className="card p-4"><div className="label">Overdue</div><div className="text-2xl font-extrabold text-danger">{fmtMoney(totals.overdue)}</div></div>
+        <div className="card p-4"><div className="label">Draft</div><div className="text-2xl font-extrabold text-body">{fmtMoney(totals.draft)}</div></div>
       </div>
 
       <div className="card overflow-x-auto">
@@ -46,7 +46,7 @@ export default function InvoicesPage() {
           <tbody>
             {invoices.length === 0 && (
               <tr>
-                <td colSpan={7} className="text-center py-12 text-neutral-500 text-[13px]">
+                <td colSpan={7} className="text-center py-12 text-muted text-[13px]">
                   No invoices yet. Bill deposits and progress payments per job
                   {canWrite ? " with New Invoice above." : "."}
                 </td>
@@ -56,25 +56,25 @@ export default function InvoicesPage() {
               const proj = projects.find((p) => p.id === i.projectId);
               return (
                 <tr key={i.id}>
-                  <td className="font-mono text-[12px] text-amber-500">
+                  <td className="font-mono text-[12px] text-accent-deep">
                     {i.invoiceNumber}
                     {i.isDeposit && <span className="chip ml-2">Deposit</span>}
                   </td>
-                  <td className="font-semibold text-white">{proj?.name || "—"}</td>
-                  <td className="font-bold text-white">{fmtMoney(i.amount)}</td>
+                  <td className="font-semibold text-ink">{proj?.name || "—"}</td>
+                  <td className="font-bold text-ink">{fmtMoney(i.amount)}</td>
                   <td>
                     <select
                       value={i.status}
                       disabled={!canWrite}
                       onChange={(e) => updateInvoice(i.id, { status: e.target.value as any })}
-                      className={`bg-transparent border border-neutral-800 rounded px-2 py-1 text-[12px] font-semibold disabled:opacity-60 ${STATUS[i.status]}`}
+                      className={`bg-transparent border border-line rounded px-2 py-1 text-[12px] font-semibold disabled:opacity-60 ${STATUS[i.status]}`}
                     >
                       <option>Draft</option><option>Sent</option><option>Paid</option><option>Overdue</option>
                     </select>
                   </td>
-                  <td className="text-neutral-500">{i.issuedAt}</td>
-                  <td className="text-neutral-500">{i.dueDate}</td>
-                  <td>{canManage && <button className="text-neutral-700 hover:text-red-400" onClick={() => deleteInvoice(i.id)}><Trash2 className="w-4 h-4" /></button>}</td>
+                  <td className="text-muted">{i.issuedAt}</td>
+                  <td className="text-muted">{i.dueDate}</td>
+                  <td>{canManage && <button className="text-muted hover:text-danger" onClick={() => deleteInvoice(i.id)}><Trash2 className="w-4 h-4" /></button>}</td>
                 </tr>
               );
             })}
@@ -83,7 +83,7 @@ export default function InvoicesPage() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
           <div className="card max-w-lg w-full p-7" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold mb-5">New Invoice</h2>
             <div className="space-y-3">
@@ -99,10 +99,10 @@ export default function InvoicesPage() {
                 <div><div className="label">Issued</div><input type="date" className="input" value={form.issuedAt} onChange={(e) => setForm({ ...form, issuedAt: e.target.value })} /></div>
                 <div><div className="label">Due</div><input type="date" className="input" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></div>
               </div>
-              <label className="flex items-center gap-2 text-[13px] text-neutral-300 cursor-pointer">
+              <label className="flex items-center gap-2 text-[13px] text-body cursor-pointer">
                 <input type="checkbox" checked={form.isDeposit} onChange={(e) => setForm({ ...form, isDeposit: e.target.checked })} className="accent-amber-500" />
                 This is the deposit invoice
-                <span className="text-neutral-600 text-[11px]">checks "Deposit received" on job readiness when paid</span>
+                <span className="text-muted text-[11px]">checks "Deposit received" on job readiness when paid</span>
               </label>
             </div>
             <div className="flex gap-2 justify-end mt-6">

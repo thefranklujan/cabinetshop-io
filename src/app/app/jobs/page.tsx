@@ -36,10 +36,10 @@ export default function JobsPage() {
           <li key={p.id} className="card p-3 sm:p-4 flex items-center gap-3">
             <button className="flex-1 min-w-0 text-left min-h-[44px]" onClick={() => setOpenId(p.id)}>
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-[15px] font-semibold text-white truncate">{clientOf(p.clientId)?.name ?? "No contact"}</span>
-                <span className="text-[14px] font-semibold shrink-0 text-white">{amount == null ? "—" : fmtMoney(amount)}</span>
+                <span className="text-[15px] font-semibold text-ink truncate">{clientOf(p.clientId)?.name ?? "No contact"}</span>
+                <span className="text-[14px] font-semibold shrink-0 text-ink">{amount == null ? "—" : fmtMoney(amount)}</span>
               </div>
-              <div className="text-[13px] text-neutral-400 truncate">
+              <div className="text-[13px] text-body truncate">
                 {p.name}{p.wonAt ? ` · won ${new Date(p.wonAt).toLocaleDateString()}` : ""}
               </div>
             </button>
@@ -71,8 +71,8 @@ export default function JobsPage() {
       />
       {!loading && won.length === 0 && (
         <div className="card p-10 text-center max-w-xl">
-          <Hammer className="w-7 h-7 mx-auto mb-3 text-amber-500" />
-          <p className="text-neutral-400 text-[14px]">When you mark an estimate won, the job shows up here.</p>
+          <Hammer className="w-7 h-7 mx-auto mb-3 text-accent-deep" />
+          <p className="text-body text-[14px]">When you mark an estimate won, the job shows up here.</p>
         </div>
       )}
       <div className="space-y-7 max-w-3xl">

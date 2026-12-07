@@ -98,37 +98,37 @@ export default function TeamPage() {
       />
 
       {!canManage && (
-        <div className="card p-4 mb-6 text-[13px] text-neutral-400 border-amber-500/20">
+        <div className="card p-4 mb-6 text-[13px] text-body border-amber-500/20">
           You have read-only access to the team. Only owners and admins can invite or remove members.
         </div>
       )}
 
       {err && !open && (
-        <div className="card p-4 mb-6 text-[13px] text-red-400 border-red-500/20">{err}</div>
+        <div className="card p-4 mb-6 text-[13px] text-danger border-danger/20">{err}</div>
       )}
 
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="card p-6">
           <h2 className="text-[15px] font-bold mb-5 flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-amber-500" /> Active Members
+            <UserCheck className="w-4 h-4 text-accent-deep" /> Active Members
           </h2>
           <div className="space-y-3">
             {members.map((m) => (
-              <div key={m.user_id} className="flex items-center justify-between py-3 border-b border-neutral-900 last:border-0">
+              <div key={m.user_id} className="flex items-center justify-between py-3 border-b border-line last:border-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-amber-500/15 border border-amber-500/30 grid place-items-center text-amber-500 text-xs font-bold">
+                  <div className="w-9 h-9 rounded-full bg-amber-500/15 border border-amber-500/30 grid place-items-center text-accent-deep text-xs font-bold">
                     {(m.email || m.user_id).slice(0, 2).toUpperCase()}
                   </div>
                   <div>
-                    <div className="text-[13px] font-semibold text-white">{m.email || `${m.user_id.slice(0, 8)}…`}</div>
-                    <div className="text-[11px] text-neutral-500">Joined {m.joined_at?.slice(0, 10)}</div>
+                    <div className="text-[13px] font-semibold text-ink">{m.email || `${m.user_id.slice(0, 8)}…`}</div>
+                    <div className="text-[11px] text-muted">Joined {m.joined_at?.slice(0, 10)}</div>
                   </div>
                 </div>
                 {canManage && m.role !== "owner" ? (
                   <select
                     value={m.role}
                     onChange={(e) => updateRole(m.user_id, e.target.value)}
-                    className="bg-[#0f0f0f] border border-line rounded-lg px-2.5 py-1.5 text-[12px] text-white outline-none focus:border-amber-500"
+                    className="bg-surface border border-line rounded-lg px-2.5 py-1.5 text-[12px] text-ink outline-none focus:border-accent-deep"
                   >
                     <option value="admin">Admin</option>
                     <option value="member">Member</option>
@@ -146,22 +146,22 @@ export default function TeamPage() {
 
         <div className="card p-6">
           <h2 className="text-[15px] font-bold mb-5 flex items-center gap-2">
-            <Mail className="w-4 h-4 text-amber-500" /> Pending Invites
+            <Mail className="w-4 h-4 text-accent-deep" /> Pending Invites
           </h2>
           {invites.length === 0 ? (
-            <div className="text-[13px] text-neutral-600">No pending invites.</div>
+            <div className="text-[13px] text-muted">No pending invites.</div>
           ) : (
             <div className="space-y-3">
               {invites.map((i) => (
-                <div key={i.id} className="flex items-center justify-between py-3 border-b border-neutral-900 last:border-0">
+                <div key={i.id} className="flex items-center justify-between py-3 border-b border-line last:border-0">
                   <div>
-                    <div className="text-[13px] font-semibold text-white">{i.email}</div>
-                    <div className="text-[11px] text-neutral-500">
+                    <div className="text-[13px] font-semibold text-ink">{i.email}</div>
+                    <div className="text-[11px] text-muted">
                       Invited as {i.role} · {i.created_at?.slice(0, 10)}
                     </div>
                   </div>
                   {canManage && (
-                    <button onClick={() => revoke(i.id)} className="text-neutral-700 hover:text-red-400">
+                    <button onClick={() => revoke(i.id)} className="text-muted hover:text-danger">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
@@ -169,14 +169,14 @@ export default function TeamPage() {
               ))}
             </div>
           )}
-          <p className="text-[11px] text-neutral-600 mt-5 border-t border-neutral-900 pt-4">
+          <p className="text-[11px] text-muted mt-5 border-t border-line pt-4">
             When someone signs up at CabinetShop.io with an invited email, or signs in if they already have an account, they're added to your shop.
           </p>
         </div>
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
           <div className="card max-w-md w-full p-7" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold mb-5">Invite Team Member</h2>
             <div className="space-y-4">
@@ -192,7 +192,7 @@ export default function TeamPage() {
                   <option value="viewer">Viewer (read only)</option>
                 </select>
               </div>
-              {err && <div className="text-red-400 text-[12px]">{err}</div>}
+              {err && <div className="text-danger text-[12px]">{err}</div>}
             </div>
             <div className="flex gap-2 justify-end mt-6">
               <button className="btn" onClick={() => setOpen(false)}>Cancel</button>

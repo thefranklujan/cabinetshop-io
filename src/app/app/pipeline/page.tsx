@@ -83,7 +83,7 @@ export default function PipelinePage() {
           <button
             key={f.key} role="tab" aria-selected={filter === f.key}
             onClick={() => setFilter(f.key)}
-            className={`btn min-h-[44px] whitespace-nowrap ${filter === f.key ? "!border-amber-500 !text-amber-500" : ""}`}
+            className={`btn min-h-[44px] whitespace-nowrap ${filter === f.key ? "!border-accent-deep !text-accent-deep" : ""}`}
           >
             {f.label}{f.key === "attention" ? ` · ${attentionCount}` : ""}
           </button>
@@ -92,8 +92,8 @@ export default function PipelinePage() {
 
       {!loading && sorted.length === 0 && (
         <div className="card p-10 text-center max-w-xl">
-          <Target className="w-7 h-7 mx-auto mb-3 text-amber-500" />
-          <p className="text-neutral-400 text-[14px]">
+          <Target className="w-7 h-7 mx-auto mb-3 text-accent-deep" />
+          <p className="text-body text-[14px]">
             {filter === "attention" ? "Every open estimate has a callback on the calendar." : "Nothing here yet."}
           </p>
         </div>
@@ -109,22 +109,22 @@ export default function PipelinePage() {
             <li key={p.id} className="card p-3 sm:p-4 flex items-center gap-3">
               <button className="flex-1 min-w-0 text-left min-h-[44px]" onClick={() => setOpenId(p.id)}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[15px] font-semibold text-white truncate">{c?.name ?? "No contact"}</span>
-                  <span className={`text-[14px] font-semibold shrink-0 ${amount == null ? "text-neutral-500" : "text-white"}`}>
+                  <span className="text-[15px] font-semibold text-ink truncate">{c?.name ?? "No contact"}</span>
+                  <span className={`text-[14px] font-semibold shrink-0 ${amount == null ? "text-muted" : "text-ink"}`}>
                     {amount == null ? "Not priced" : fmtMoney(amount)}
                   </span>
                 </div>
-                <div className="text-[13px] text-neutral-400 truncate">
-                  {p.name} · <span className={status === "won" ? "text-amber-500" : ""}>{SALES_STATUS_LABELS[status]}</span>
+                <div className="text-[13px] text-body truncate">
+                  {p.name} · <span className={status === "won" ? "text-accent-deep" : ""}>{SALES_STATUS_LABELS[status]}</span>
                   {p.leadSource ? ` · ${p.leadSource}` : ""}
                 </div>
                 {(filter === "attention" || filter === "open") && (
-                  <div className={`text-[12px] mt-0.5 ${!n || n < today ? "text-red-400" : "text-neutral-500"}`}>
+                  <div className={`text-[12px] mt-0.5 ${!n || n < today ? "text-danger" : "text-muted"}`}>
                     {n ? `Call: ${dayLabel(n, today)}` : "No callback scheduled"}
                     {p.decisionDate ? ` · deciding by ${dayLabel(p.decisionDate, today)}` : ""}
                   </div>
                 )}
-                {filter === "lost" && p.lostReason && <div className="text-[12px] text-neutral-500 truncate">{p.lostReason}</div>}
+                {filter === "lost" && p.lostReason && <div className="text-[12px] text-muted truncate">{p.lostReason}</div>}
               </button>
               {c?.phone && (filter === "attention" || filter === "open") && (
                 <a href={`tel:${c.phone}`} aria-label={`Call ${c.name}`} className="btn min-h-[44px] min-w-[44px] justify-center">

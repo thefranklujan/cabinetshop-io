@@ -31,7 +31,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     };
   }, []);
   return (
-    <div className="fixed inset-0 bg-black/70 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-ink/40 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
       <div
         ref={ref}
         role="dialog"
@@ -42,7 +42,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       >
         <div className="flex items-start justify-between gap-4 mb-5">
           <h2 className="text-xl font-bold">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="text-neutral-500 hover:text-white min-w-[44px] min-h-[44px] -mr-3 -mt-3 grid place-items-center">
+          <button onClick={onClose} aria-label="Close" className="text-muted hover:text-ink min-w-[44px] min-h-[44px] -mr-3 -mt-3 grid place-items-center">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -54,9 +54,9 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="card p-8 text-center border-red-500/30">
-      <p className="text-white font-semibold mb-1">Couldn’t load your shop’s records.</p>
-      <p className="text-neutral-500 text-[13px] mb-5">Nothing was deleted. {message}</p>
+    <div role="alert" className="card p-8 text-center border-danger/30">
+      <p className="text-ink font-semibold mb-1">Couldn’t load your shop’s records.</p>
+      <p className="text-muted text-[13px] mb-5">Nothing was deleted. {message}</p>
       <button className="btn btn-primary min-h-[44px]" onClick={onRetry}>Try again</button>
     </div>
   );

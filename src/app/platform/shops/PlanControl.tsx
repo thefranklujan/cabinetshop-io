@@ -53,7 +53,7 @@ export default function PlanControl({ shopId, shopName, plan, paidThrough }: {
         {PLANS.map((p) => <option key={p} value={p}>{p}</option>)}
       </select>
       {paid && (
-        <label className="block text-[11px] text-neutral-500">Paid through
+        <label className="block text-[11px] text-muted">Paid through
           <input type="date" className="input" value={f.paidThrough} onChange={(e) => setF({ ...f, paidThrough: e.target.value })} />
         </label>
       )}
@@ -64,7 +64,7 @@ export default function PlanControl({ shopId, shopName, plan, paidThrough }: {
         </>
       )}
       <input aria-label="Note" className="input" placeholder="Note (optional)" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
-      {msg && <p role="status" className="text-[12px] text-red-400">{msg}</p>}
+      {msg && <p role="status" className="text-[12px] text-danger">{msg}</p>}
       <div className="flex gap-2">
         <button className="btn text-[12px]" onClick={() => setOpen(false)}>Cancel</button>
         <button

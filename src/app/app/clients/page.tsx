@@ -56,7 +56,7 @@ export default function ContactsPage() {
       />
 
       <div className="relative max-w-md mb-5">
-        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
         <input
           aria-label="Search contacts" value={q} onChange={(e) => setQ(e.target.value)}
           placeholder="Name, phone, email or job"
@@ -65,14 +65,14 @@ export default function ContactsPage() {
       </div>
 
       {!loading && clients.length === 0 && (
-        <div className="card p-10 text-center text-neutral-400 text-[14px] max-w-xl">
-          <Users className="w-6 h-6 mx-auto mb-2 text-neutral-600" />
+        <div className="card p-10 text-center text-body text-[14px] max-w-xl">
+          <Users className="w-6 h-6 mx-auto mb-2 text-muted" />
           Your homeowners, builders and designers live here.
           {canWrite ? " Add an inquiry and the contact is saved with it." : ""}
         </div>
       )}
       {!loading && clients.length > 0 && list.length === 0 && (
-        <p className="text-neutral-500 text-[14px]">No contact matches “{q}”.</p>
+        <p className="text-muted text-[14px]">No contact matches “{q}”.</p>
       )}
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -82,16 +82,16 @@ export default function ContactsPage() {
           return (
             <button key={c.id} onClick={() => setOpenContact(c.id)} className="card p-4 text-left hover:border-amber-500/30 transition min-h-[44px]">
               <div className="flex items-start justify-between gap-2 mb-2">
-                <div className="text-[16px] font-bold text-white truncate">{c.name}</div>
+                <div className="text-[16px] font-bold text-ink truncate">{c.name}</div>
                 <span className="chip shrink-0">{c.type}</span>
               </div>
-              <div className="space-y-1 text-[13px] text-neutral-400">
-                {c.phone && <div className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-neutral-600" /> {c.phone}</div>}
-                {c.email && <div className="flex items-center gap-2 truncate"><Mail className="w-3.5 h-3.5 text-neutral-600" /> {c.email}</div>}
+              <div className="space-y-1 text-[13px] text-body">
+                {c.phone && <div className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-muted" /> {c.phone}</div>}
+                {c.email && <div className="flex items-center gap-2 truncate"><Mail className="w-3.5 h-3.5 text-muted" /> {c.email}</div>}
               </div>
-              <div className="flex justify-between pt-3 mt-3 border-t border-neutral-900 text-[12px]">
-                <span className="text-neutral-500">{theirs.length} {theirs.length === 1 ? "inquiry or job" : "inquiries and jobs"}</span>
-                {plan !== "free" && booked.counted > 0 && <span className="text-amber-500 font-bold">{fmtMoney(booked.total)} won</span>}
+              <div className="flex justify-between pt-3 mt-3 border-t border-line text-[12px]">
+                <span className="text-muted">{theirs.length} {theirs.length === 1 ? "inquiry or job" : "inquiries and jobs"}</span>
+                {plan !== "free" && booked.counted > 0 && <span className="text-accent-deep font-bold">{fmtMoney(booked.total)} won</span>}
               </div>
             </button>
           );
@@ -163,12 +163,12 @@ function ContactForm({
         <Field label="Mailing address"><input className={TOUCH_INPUT} value={form.address} onChange={set("address")} disabled={!canWrite} /></Field>
         <Field label="Notes"><textarea className={TOUCH_INPUT} rows={3} value={form.notes} onChange={set("notes")} disabled={!canWrite} /></Field>
       </div>
-      {msg && <p role="status" className="mt-4 text-[13px] text-neutral-300">{msg}</p>}
+      {msg && <p role="status" className="mt-4 text-[13px] text-body">{msg}</p>}
       {canWrite && (
         <div className="flex gap-2 justify-between mt-5">
           {contact && canManage ? (
             <button
-              className="btn min-h-[44px] text-red-400"
+              className="btn min-h-[44px] text-danger"
               onClick={async () => { if (confirm(`Delete ${contact.name}? Their inquiries stay, without a contact.`)) { await deleteClient(contact.id); onClose(); } }}
             >
               <Trash2 className="w-4 h-4" /> Delete
@@ -184,12 +184,12 @@ function ContactForm({
             <h3 className="label !mb-0">Inquiries and jobs</h3>
             {canWrite && <button className="btn min-h-[44px]" onClick={() => setAdding(true)}><Plus className="w-4 h-4" /> Add inquiry</button>}
           </div>
-          {theirs.length === 0 && <p className="text-[13px] text-neutral-500">None yet.</p>}
+          {theirs.length === 0 && <p className="text-[13px] text-muted">None yet.</p>}
           <ul className="space-y-2">
             {theirs.map((p) => (
               <li key={p.id}>
-                <button className="w-full text-left bg-[#0f0f0f] border border-line rounded-lg p-3 min-h-[44px] flex justify-between gap-3" onClick={() => onOpenInquiry?.(p.id)}>
-                  <span className="text-[14px] text-white truncate">{p.name}</span>
+                <button className="w-full text-left bg-surface-2 border border-line rounded-lg p-3 min-h-[44px] flex justify-between gap-3" onClick={() => onOpenInquiry?.(p.id)}>
+                  <span className="text-[14px] text-ink truncate">{p.name}</span>
                   <span className="chip shrink-0">{SALES_STATUS_LABELS[salesStatusOf(p)]}</span>
                 </button>
               </li>
