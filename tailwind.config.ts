@@ -1,34 +1,30 @@
 import type { Config } from "tailwindcss";
 
-// Rollout step 1 (docs/design-spec.md): tokens mapped into Tailwind so later steps
-// build against the design system. Font families read the next/font CSS variables set
-// on <html> in layout.tsx. Tailwind's default spacing scale already matches the
-// approved 4/8/12/16/24/32/48/64 steps (p-1..p-16), so it is left intact.
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         // Core palette
-        ink: "#0a0a0a",
-        paper: "#fafaf7",
-        amber: { DEFAULT: "#f59e0b", bright: "#fbbf24", deep: "#d97706" },
-        accent: { DEFAULT: "#f59e0b", deep: "#d97706" }, // retained: existing usages
+        ink: "#211f1b",
+        paper: "#faf9f5",
+        amber: { DEFAULT: "#f59e0b", bright: "#fbbf24", deep: "#854b08" },
+        accent: { DEFAULT: "#f59e0b", deep: "#854b08" }, // retained: existing usages
         // Derived neutrals
-        surface: { DEFAULT: "#111111", 2: "#161616" },
-        line: { DEFAULT: "#1e1e1e", strong: "#262626" },
-        muted: "#737373",
-        body: "#d4d4d4",
+        surface: { DEFAULT: "#ffffff", 2: "#f1efe9" },
+        line: { DEFAULT: "#dedbd2", strong: "#b6b1a5" },
+        muted: "#625e55",
+        body: "#49463f",
         // Semantic status (state only)
-        ok: "#34d399",
-        warn: "#f59e0b",
-        danger: "#f87171",
-        info: "#60a5fa",
-        external: "#fb923c",
+        ok: "#116343",
+        warn: "#854b08",
+        danger: "#a52d2b",
+        info: "#24588a",
+        external: "#91430e",
       },
       fontFamily: {
-        display: ["var(--font-archivo)", "Archivo", "ui-sans-serif", "system-ui", "sans-serif"],
-        sans: ["var(--font-plex-sans)", "IBM Plex Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-barlow)", "Barlow Semi Condensed", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["var(--font-instrument)", "Instrument Sans", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["var(--font-plex-mono)", "IBM Plex Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       borderRadius: {

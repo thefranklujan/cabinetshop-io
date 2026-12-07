@@ -5,24 +5,17 @@ export default function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(1200px 500px at 70% -10%, rgba(245,158,11,.18), transparent 60%), radial-gradient(800px 400px at 10% 40%, rgba(245,158,11,.08), transparent 60%)",
-          }}
-        />
-        <div className="relative max-w-[1240px] mx-auto px-7 pt-28 pb-24">
-          <span className="inline-flex items-center gap-2 text-[11px] tracking-widest uppercase text-amber-500 border border-amber-900/50 bg-amber-500/10 px-4 py-2 rounded-full font-semibold">
+      <section>
+        <div className="max-w-[1240px] mx-auto px-7 pt-28 pb-24">
+          <span className="inline-flex items-center gap-2 text-[11px] tracking-widest uppercase text-accent-deep border border-amber-500/40 bg-amber-500/10 px-4 py-2 rounded-full font-semibold">
             ● The operating system for custom cabinet shops
           </span>
           <h1 className="text-[clamp(44px,6.4vw,88px)] font-extrabold leading-[0.97] tracking-tight mt-6 max-w-[920px]">
-            Every job. Every stage.
+            Every job. <span className="whitespace-nowrap">Every stage.</span>
             <br />
-            <span className="text-amber-500">One live board.</span>
+            <span className="text-accent-deep">One live board.</span>
           </h1>
-          <p className="text-[clamp(17px,1.5vw,21px)] text-neutral-300 max-w-[640px] mt-6">
+          <p className="text-[clamp(17px,1.5vw,21px)] text-body max-w-[640px] mt-6">
             CabinetShop.io replaces the whiteboard, the spreadsheet, and the group text. Your clients, projects, materials, cut lists, and production stages live in one place your whole crew can see.
           </p>
           <div className="flex flex-wrap gap-3 mt-9">
@@ -34,7 +27,7 @@ export default function Home() {
             </Link>
             <Link
               href="/features"
-              className="inline-flex items-center gap-2 border border-neutral-800 hover:border-neutral-600 px-6 py-3.5 rounded-lg font-semibold text-neutral-200 transition"
+              className="inline-flex items-center gap-2 border border-line hover:border-line-strong px-6 py-3.5 rounded-lg font-semibold text-ink transition"
             >
               See features
             </Link>
@@ -48,9 +41,9 @@ export default function Home() {
               { n: "0", l: "Spreadsheets required" },
               { n: "1", l: "Source of truth for your shop" },
             ].map((m) => (
-              <div key={m.l} className="bg-ink p-6">
-                <div className="text-[34px] font-extrabold text-amber-500 leading-none">{m.n}</div>
-                <div className="text-[12px] text-neutral-500 mt-2">{m.l}</div>
+              <div key={m.l} className="bg-surface p-6">
+                <div className="text-[34px] font-extrabold text-accent-deep leading-none">{m.n}</div>
+                <div className="text-[12px] text-muted mt-2">{m.l}</div>
               </div>
             ))}
           </div>
@@ -62,14 +55,14 @@ export default function Home() {
         <div className="max-w-[1240px] mx-auto px-7">
           <div className="flex items-end justify-between flex-wrap gap-8 mb-14">
             <div>
-              <div className="text-[11px] uppercase tracking-widest text-amber-500 font-bold mb-3">
+              <div className="text-[11px] uppercase tracking-widest text-accent-deep font-bold mb-3">
                 Built for cabinet shops
               </div>
               <h2 className="text-[clamp(32px,4vw,52px)] font-extrabold tracking-tight leading-none max-w-[680px]">
                 Everything your shop runs on, under one roof.
               </h2>
             </div>
-            <p className="text-neutral-500 max-w-md">
+            <p className="text-muted max-w-md">
               From quote to install. Materials to punch list. Estimator to shop floor.
             </p>
           </div>
@@ -88,11 +81,11 @@ export default function Home() {
               const Icon = f.i;
               return (
                 <div key={f.t} className="card p-7 hover:border-amber-500/30 transition">
-                  <div className="w-11 h-11 rounded-lg bg-amber-500/10 border border-amber-500/25 grid place-items-center text-amber-500 mb-5">
+                  <div className="w-11 h-11 rounded-lg bg-amber-500/10 border border-amber-500/25 grid place-items-center text-accent-deep mb-5">
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="text-[18px] font-bold mb-2">{f.t}</div>
-                  <div className="text-[14px] text-neutral-500 leading-relaxed">{f.d}</div>
+                  <div className="text-[14px] text-muted leading-relaxed">{f.d}</div>
                 </div>
               );
             })}
@@ -105,14 +98,14 @@ export default function Home() {
         <div className="max-w-[1240px] mx-auto px-7">
           <div className="flex items-end justify-between flex-wrap gap-8 mb-12">
             <div>
-              <div className="text-[11px] uppercase tracking-widest text-amber-500 font-bold mb-3">
+              <div className="text-[11px] uppercase tracking-widest text-accent-deep font-bold mb-3">
                 Visual management, cabinet shop tuned
               </div>
               <h2 className="text-[clamp(32px,4vw,52px)] font-extrabold tracking-tight leading-none max-w-[680px]">
                 The production board your foreman dreamed about.
               </h2>
             </div>
-            <p className="text-neutral-500 max-w-sm">
+            <p className="text-muted max-w-sm">
               Every job is a card. Every stage is a column. Drag forward when the work is done.
             </p>
           </div>
@@ -128,18 +121,18 @@ export default function Home() {
                 { stage: "Finish", count: 2, jobs: [{ n: "Harris Laundry", c: "2nd coat", v: "$7,200" }] },
                 { stage: "Install", count: 1, jobs: [{ n: "Doyle Pantry", c: "Day 2", v: "$11,400" }] },
               ].map((col) => (
-                <div key={col.stage} className="flex-1 min-w-[180px] bg-[#141414] border border-line rounded-xl p-3">
-                  <div className="flex justify-between items-center text-[11px] uppercase tracking-wider font-bold text-neutral-400 mb-3">
+                <div key={col.stage} className="flex-1 min-w-[180px] bg-surface-2 border border-line rounded-xl p-3">
+                  <div className="flex justify-between items-center text-[11px] uppercase tracking-wider font-bold text-body mb-3">
                     <span>{col.stage}</span>
-                    <span className="text-amber-500">{col.count}</span>
+                    <span className="text-accent-deep">{col.count}</span>
                   </div>
                   <div className="space-y-2">
                     {col.jobs.map((j) => (
-                      <div key={j.n} className="bg-[#1a1a1a] border border-neutral-800 rounded-lg p-3">
-                        <div className="text-[13px] font-bold text-white">{j.n}</div>
-                        <div className="flex justify-between text-[11px] text-neutral-500 mt-1">
+                      <div key={j.n} className="bg-surface border border-line rounded-lg p-3">
+                        <div className="text-[13px] font-bold text-ink">{j.n}</div>
+                        <div className="flex justify-between text-[11px] text-muted mt-1">
                           <span>● {j.c}</span>
-                          <span className="text-amber-500 font-bold">{j.v}</span>
+                          <span className="text-accent-deep font-bold">{j.v}</span>
                         </div>
                       </div>
                     ))}
@@ -157,16 +150,16 @@ export default function Home() {
           <h2 className="text-[clamp(32px,4.4vw,56px)] font-extrabold tracking-tight max-w-[700px] mx-auto">
             Get out of the spreadsheets.
             <br />
-            <span className="text-amber-500">Get into the shop.</span>
+            <span className="text-accent-deep">Get into the shop.</span>
           </h2>
-          <p className="text-neutral-400 mt-5 max-w-lg mx-auto text-[16px]">
+          <p className="text-body mt-5 max-w-lg mx-auto text-[16px]">
             Free while we are in pilot. No credit card. Built by people who actually run a cabinet shop.
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-9">
             <Link href="/sign-up" className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-ink font-bold px-7 py-4 rounded-lg transition">
               Start free <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link href="/pricing" className="inline-flex items-center gap-2 border border-neutral-800 hover:border-neutral-600 px-7 py-4 rounded-lg font-semibold transition">
+            <Link href="/pricing" className="inline-flex items-center gap-2 border border-line hover:border-line-strong px-7 py-4 rounded-lg font-semibold transition">
               See pricing
             </Link>
           </div>

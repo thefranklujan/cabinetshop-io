@@ -28,10 +28,10 @@ export default function Onboarding() {
     <main className="min-h-screen flex items-center justify-center px-6">
       <form onSubmit={submit} className="card p-8 max-w-md w-full">
         <h1 className="text-2xl font-extrabold mb-1">Name your shop</h1>
-        <p className="text-neutral-500 text-[13px] mb-6">This is your workspace inside CabinetShop.io.</p>
+        <p className="text-muted text-[13px] mb-6">This is your workspace inside CabinetShop.io.</p>
         <div className="label">Shop Name</div>
         <input required className="input mb-4" placeholder="Acme Cabinet Co" value={name} onChange={(e) => setName(e.target.value)} />
-        {err && <div className="text-red-400 text-[12px] mb-4">{err}</div>}
+        {err && <div className="text-danger text-[12px] mb-4">{err}</div>}
         <button type="submit" className="btn btn-primary w-full justify-center" disabled={loading}>
           {loading ? "Creating…" : "Create Shop →"}
         </button>

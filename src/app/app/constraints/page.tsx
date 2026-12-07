@@ -38,9 +38,9 @@ export default function ConstraintsPage() {
 
       {cards.length === 0 ? (
         <div className="card p-10 text-center">
-          <AlertTriangle className="w-8 h-8 text-neutral-700 mx-auto mb-3" />
-          <div className="text-[15px] font-semibold text-neutral-300">No open constraints</div>
-          <p className="text-[13px] text-neutral-600 mt-2 max-w-md mx-auto">
+          <AlertTriangle className="w-8 h-8 text-muted mx-auto mb-3" />
+          <div className="text-[15px] font-semibold text-body">No open constraints</div>
+          <p className="text-[13px] text-muted mt-2 max-w-md mx-auto">
             When a task is marked as waiting on a client, vendor, material, design, or install
             date, or an approval goes past due, it shows up here sorted by age.
           </p>
@@ -53,11 +53,11 @@ export default function ConstraintsPage() {
             return (
               <div key={lane.title} className="card p-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-[13px] uppercase tracking-wider font-bold text-neutral-400 flex items-center gap-2">
+                  <h2 className="text-[13px] uppercase tracking-wider font-bold text-body flex items-center gap-2">
                     {lane.computed ? (
-                      <CalendarClock className="w-4 h-4 text-red-400" />
+                      <CalendarClock className="w-4 h-4 text-danger" />
                     ) : (
-                      <ShieldAlert className="w-4 h-4 text-orange-400" />
+                      <ShieldAlert className="w-4 h-4 text-external" />
                     )}
                     {lane.title}
                   </h2>
@@ -67,13 +67,13 @@ export default function ConstraintsPage() {
                   {laneCards.map((c) => {
                     const p = projectOf(c.projectId);
                     return (
-                      <div key={c.key} className="rounded-lg border border-neutral-900 bg-[#0f0f0f] p-3.5">
+                      <div key={c.key} className="rounded-lg border border-line bg-surface-2 p-3.5">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <div className="text-[13px] font-semibold text-white truncate">{c.title}</div>
-                            <div className="text-[11px] text-neutral-500 mt-1 truncate">
+                            <div className="text-[13px] font-semibold text-ink truncate">{c.title}</div>
+                            <div className="text-[11px] text-muted mt-1 truncate">
                               {p ? (
-                                <Link href={`/app/tasks?project=${p.id}`} className="hover:text-amber-500">
+                                <Link href={`/app/tasks?project=${p.id}`} className="hover:text-accent-deep">
                                   {p.jobNumber ? `${p.jobNumber} · ` : ""}{p.name}
                                 </Link>
                               ) : (
@@ -85,10 +85,10 @@ export default function ConstraintsPage() {
                           <span
                             className={`chip whitespace-nowrap shrink-0 ${
                               c.overdue
-                                ? "text-red-400 border-red-500/30"
+                                ? "text-danger border-danger/30"
                                 : c.ageDays >= 7
-                                  ? "text-orange-400 border-orange-500/30"
-                                  : "text-neutral-400"
+                                  ? "text-external border-external/30"
+                                  : "text-body"
                             }`}
                             title={c.overdue ? "Days past due" : "Days waiting"}
                           >

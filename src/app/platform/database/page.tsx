@@ -26,13 +26,13 @@ type Prospect = {
 
 const STATUS_OPTIONS = ["prospect", "contacted", "interested", "demo_scheduled", "signed_up", "not_interested", "dead"];
 const STATUS_COLORS: Record<string, string> = {
-  prospect: "text-neutral-400",
-  contacted: "text-blue-400",
-  interested: "text-amber-500",
-  demo_scheduled: "text-purple-400",
-  signed_up: "text-emerald-400",
-  not_interested: "text-neutral-600",
-  dead: "text-red-400",
+  prospect: "text-body",
+  contacted: "text-info",
+  interested: "text-accent-deep",
+  demo_scheduled: "text-info",
+  signed_up: "text-ok",
+  not_interested: "text-muted",
+  dead: "text-danger",
 };
 
 export default function DatabasePage() {
@@ -121,7 +121,7 @@ export default function DatabasePage() {
       <div className="flex items-end justify-between flex-wrap gap-4" style={{ marginBottom: "28px" }}>
         <div>
           <h1 className="text-[28px] font-extrabold tracking-tight">Shop Database</h1>
-          <p className="text-neutral-500 text-[14px]" style={{ marginTop: "4px" }}>
+          <p className="text-muted text-[14px]" style={{ marginTop: "4px" }}>
             {prospects.length} cabinet shops in your outreach pipeline
           </p>
         </div>
@@ -135,7 +135,7 @@ export default function DatabasePage() {
       <div className="flex gap-2 flex-wrap" style={{ marginBottom: "20px" }}>
         <button
           onClick={() => setStatusFilter("All")}
-          className={`text-[12px] font-semibold transition ${statusFilter === "All" ? "bg-amber-500 text-ink" : "bg-[#141414] border border-line text-neutral-400 hover:text-white"}`}
+          className={`text-[12px] font-semibold transition ${statusFilter === "All" ? "bg-amber-500 text-ink" : "bg-surface border border-line text-body hover:text-ink"}`}
           style={{ padding: "8px 16px", borderRadius: "8px" }}
         >
           All ({prospects.length})
@@ -144,7 +144,7 @@ export default function DatabasePage() {
           <button
             key={s.status}
             onClick={() => setStatusFilter(s.status)}
-            className={`text-[12px] font-semibold transition ${statusFilter === s.status ? "bg-amber-500 text-ink" : "bg-[#141414] border border-line text-neutral-400 hover:text-white"}`}
+            className={`text-[12px] font-semibold transition ${statusFilter === s.status ? "bg-amber-500 text-ink" : "bg-surface border border-line text-body hover:text-ink"}`}
             style={{ padding: "8px 16px", borderRadius: "8px" }}
           >
             {s.status.replace(/_/g, " ")} ({s.count})
@@ -154,7 +154,7 @@ export default function DatabasePage() {
 
       {/* Search */}
       <div className="relative" style={{ marginBottom: "20px", maxWidth: "400px" }}>
-        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search shops, owners, cities..." className="input" style={{ paddingLeft: "36px" }} />
       </div>
 
@@ -177,18 +177,18 @@ export default function DatabasePage() {
           <tbody>
             {filtered.map((p) => (
               <tr key={p.id}>
-                <td className="font-semibold text-white">{p.name}</td>
+                <td className="font-semibold text-ink">{p.name}</td>
                 <td>{p.owner_name || ""}</td>
                 <td className="text-[12px]">{p.email || ""}</td>
                 <td className="text-[12px]">{p.phone || ""}</td>
-                <td className="text-[12px] text-neutral-400">
+                <td className="text-[12px] text-body">
                   {[p.city, p.state].filter(Boolean).join(", ")}
                 </td>
                 <td>
                   <select
                     value={p.status}
                     onChange={(e) => updateStatus(p.id, e.target.value)}
-                    className={`bg-transparent border border-neutral-800 rounded text-[12px] font-semibold ${STATUS_COLORS[p.status] || ""}`}
+                    className={`bg-transparent border border-line-strong rounded text-[12px] font-semibold ${STATUS_COLORS[p.status] || ""}`}
                     style={{ padding: "4px 8px" }}
                   >
                     {STATUS_OPTIONS.map((s) => (
@@ -196,10 +196,10 @@ export default function DatabasePage() {
                     ))}
                   </select>
                 </td>
-                <td className="text-[11px] text-neutral-500">{p.source}</td>
-                <td className="text-[12px] text-neutral-500">{p.created_at?.slice(0, 10)}</td>
+                <td className="text-[11px] text-muted">{p.source}</td>
+                <td className="text-[12px] text-muted">{p.created_at?.slice(0, 10)}</td>
                 <td>
-                  <button className="text-neutral-700 hover:text-red-400" onClick={() => { if (confirm(`Delete ${p.name}?`)) deleteProspect(p.id); }}>
+                  <button className="text-muted hover:text-danger" onClick={() => { if (confirm(`Delete ${p.name}?`)) deleteProspect(p.id); }}>
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </td>
@@ -207,7 +207,7 @@ export default function DatabasePage() {
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={9} className="text-center text-neutral-600" style={{ padding: "40px 16px" }}>
+                <td colSpan={9} className="text-center text-muted" style={{ padding: "40px 16px" }}>
                   {loading ? "Loading..." : "No prospects found. Add your first shop."}
                 </td>
               </tr>
@@ -218,7 +218,7 @@ export default function DatabasePage() {
 
       {/* Add Modal */}
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center" style={{ padding: "16px" }}>
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center" style={{ padding: "16px" }}>
           <div className="card max-w-2xl w-full" style={{ padding: "28px" }}>
             <h2 className="text-xl font-bold" style={{ marginBottom: "20px" }}>Add Cabinet Shop</h2>
             <div className="grid grid-cols-2 gap-4">

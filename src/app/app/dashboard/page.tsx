@@ -95,10 +95,10 @@ export default function Dashboard() {
   ];
 
   const toneClasses = {
-    good: { card: "border-emerald-500/40 bg-emerald-500/5", icon: "text-emerald-400", num: "text-emerald-400" },
-    warn: { card: "border-amber-500/40 bg-amber-500/5", icon: "text-amber-500", num: "text-amber-500" },
-    bad: { card: "border-red-500/40 bg-red-500/5", icon: "text-red-400", num: "text-red-400" },
-    dim: { card: "", icon: "text-neutral-600", num: "" },
+    good: { card: "border-ok/40 bg-ok/5", icon: "text-ok", num: "text-ok" },
+    warn: { card: "border-warn/40 bg-warn/5", icon: "text-warn", num: "text-warn" },
+    bad: { card: "border-danger/40 bg-danger/5", icon: "text-danger", num: "text-danger" },
+    dim: { card: "", icon: "text-muted", num: "" },
   };
 
   return (
@@ -116,11 +116,11 @@ export default function Dashboard() {
           return (
             <Link key={k.label} href={k.href} className={`card p-4 block hover:border-amber-500/40 transition ${t.card}`}>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">{k.label}</span>
+                <span className="text-[11px] uppercase tracking-wider text-muted font-semibold">{k.label}</span>
                 <Icon className={`w-4 h-4 ${t.icon}`} />
               </div>
               <div className={`text-2xl font-extrabold tracking-tight ${t.num}`}>{k.value}</div>
-              <div className="text-[11px] text-neutral-500 mt-1 truncate">{k.sub}</div>
+              <div className="text-[11px] text-muted mt-1 truncate">{k.sub}</div>
             </Link>
           );
         })}
@@ -133,8 +133,8 @@ export default function Dashboard() {
           return (
             <Link key={k.label} href={k.href} className="card p-4 block hover:border-amber-500/40 transition">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">{k.label}</span>
-                <Icon className="w-4 h-4 text-neutral-600" />
+                <span className="text-[11px] uppercase tracking-wider text-muted font-semibold">{k.label}</span>
+                <Icon className="w-4 h-4 text-muted" />
               </div>
               <div className="text-2xl font-extrabold tracking-tight">{k.value}</div>
             </Link>
@@ -145,8 +145,8 @@ export default function Dashboard() {
           return (
             <div key={k.label} className="card p-4">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">{k.label}</span>
-                <Icon className="w-4 h-4 text-neutral-600" />
+                <span className="text-[11px] uppercase tracking-wider text-muted font-semibold">{k.label}</span>
+                <Icon className="w-4 h-4 text-muted" />
               </div>
               <div className="text-2xl font-extrabold tracking-tight">{k.value}</div>
             </div>
@@ -159,12 +159,12 @@ export default function Dashboard() {
         <div className="card p-6 lg:col-span-2">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-[15px] font-bold">Production Pipeline</h2>
-            <Link href="/app/board" className="text-[12px] text-amber-500 font-semibold">
+            <Link href="/app/board" className="text-[12px] text-accent-deep font-semibold">
               Open board →
             </Link>
           </div>
           {bottleneck && bottleneck.avgDays >= 7 && (
-            <div className="text-[12px] text-orange-400 mb-4 flex items-center gap-1.5">
+            <div className="text-[12px] text-warn mb-4 flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5" />
               Bottleneck watch: {bottleneck.stage} holds {bottleneck.count} job{bottleneck.count === 1 ? "" : "s"} / {fmtMoney(bottleneck.value)}, avg {bottleneck.avgDays} days in stage.
             </div>
@@ -176,17 +176,17 @@ export default function Dashboard() {
               const isBottleneck = bottleneck && s.stage === bottleneck.stage && s.avgDays >= 7;
               return (
                 <div key={s.stage} className="flex items-center gap-3">
-                  <div className="w-24 text-[12px] text-neutral-400 font-medium">{s.stage}</div>
-                  <div className="flex-1 h-6 bg-neutral-900 rounded overflow-hidden">
+                  <div className="w-24 text-[12px] text-body font-medium">{s.stage}</div>
+                  <div className="flex-1 h-6 bg-surface-2 rounded overflow-hidden">
                     <div
-                      className={`h-full flex items-center justify-end pr-2 text-[11px] font-bold text-ink ${isBottleneck ? "bg-orange-400/90" : "bg-amber-500/80"}`}
+                      className={`h-full flex items-center justify-end pr-2 text-[11px] font-bold ${isBottleneck ? "bg-warn text-surface" : "bg-amber-500/80 text-ink"}`}
                       style={{ width: `${pct}%`, minWidth: s.count ? "24px" : 0 }}
                     >
                       {s.count > 0 ? s.count : ""}
                     </div>
                   </div>
                   <div
-                    className={`w-16 text-right text-[11px] ${isBottleneck ? "text-orange-400 font-bold" : s.avgDays >= 7 ? "text-orange-400" : "text-neutral-600"}`}
+                    className={`w-16 text-right text-[11px] ${isBottleneck ? "text-warn font-bold" : s.avgDays >= 7 ? "text-warn" : "text-muted"}`}
                     title="Average days jobs have been sitting in this stage"
                   >
                     {s.count > 0 && s.stage !== "Complete" ? `~${s.avgDays}d` : ""}
@@ -201,7 +201,7 @@ export default function Dashboard() {
         <div className="card p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-[15px] font-bold">Upcoming on Site</h2>
-            <Link href="/app/schedule" className="text-[12px] text-amber-500 font-semibold">
+            <Link href="/app/schedule" className="text-[12px] text-accent-deep font-semibold">
               Schedule →
             </Link>
           </div>
@@ -209,16 +209,16 @@ export default function Dashboard() {
             {upcoming.map((e) => {
               const proj = projects.find((p) => p.id === e.projectId);
               return (
-                <div key={e.id} className="flex gap-3 items-start pb-3 border-b border-neutral-900 last:border-0 last:pb-0">
+                <div key={e.id} className="flex gap-3 items-start pb-3 border-b border-line last:border-0 last:pb-0">
                   <div className="w-12 text-center">
-                    <div className="text-[10px] uppercase text-amber-500 font-bold">
+                    <div className="text-[10px] uppercase text-accent-deep font-bold">
                       {localDay(e.date).toLocaleString("en-US", { month: "short" })}
                     </div>
                     <div className="text-xl font-extrabold">{localDay(e.date).getDate()}</div>
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-[13px] font-semibold truncate">{proj?.name || "—"}</div>
-                    <div className="text-[11px] text-neutral-500">
+                    <div className="text-[11px] text-muted">
                       {e.type} {e.notes ? `· ${e.notes}` : ""}
                     </div>
                   </div>
@@ -226,7 +226,7 @@ export default function Dashboard() {
               );
             })}
             {upcoming.length === 0 && (
-              <div className="text-[12px] text-neutral-600">Nothing scheduled.</div>
+              <div className="text-[12px] text-muted">Nothing scheduled.</div>
             )}
           </div>
         </div>
@@ -240,12 +240,12 @@ export default function Dashboard() {
                 <span className="ml-2 chip chip-accent">{lowStock.length} need reorder</span>
               )}
             </h2>
-            <Link href="/app/materials" className="text-[12px] text-amber-500 font-semibold">
+            <Link href="/app/materials" className="text-[12px] text-accent-deep font-semibold">
               Materials →
             </Link>
           </div>
           {lowStock.length === 0 ? (
-            <div className="text-[13px] text-neutral-500">All stock above reorder threshold ✓</div>
+            <div className="text-[13px] text-muted">All stock above reorder threshold ✓</div>
           ) : (
             <table>
               <thead>
@@ -260,7 +260,7 @@ export default function Dashboard() {
               <tbody>
                 {lowStock.map((m) => (
                   <tr key={m.id}>
-                    <td className="font-mono text-[12px] text-amber-500">{m.sku}</td>
+                    <td className="font-mono text-[12px] text-accent-deep">{m.sku}</td>
                     <td>{m.name}</td>
                     <td>
                       {m.inStock} {m.unit}
@@ -268,7 +268,7 @@ export default function Dashboard() {
                     <td>
                       {m.reorderAt} {m.unit}
                     </td>
-                    <td className="text-neutral-500">{m.supplier}</td>
+                    <td className="text-muted">{m.supplier}</td>
                   </tr>
                 ))}
               </tbody>

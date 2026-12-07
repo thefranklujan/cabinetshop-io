@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import Brand from "@/components/Brand";
 import { Check, ArrowRight } from "lucide-react";
 
 export default function EarlyAccessPage() {
@@ -31,19 +32,19 @@ export default function EarlyAccessPage() {
 
   if (submitted) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-ink" style={{ padding: "24px" }}>
+      <main className="min-h-screen flex items-center justify-center bg-paper" style={{ padding: "24px" }}>
         <div className="w-full max-w-md text-center">
           <div className="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/40 grid place-items-center mx-auto" style={{ marginBottom: "24px" }}>
-            <Check className="w-8 h-8 text-amber-500" />
+            <Check className="w-8 h-8 text-accent-deep" />
           </div>
           <h1 className="text-[28px] font-extrabold" style={{ marginBottom: "8px" }}>You're on the list.</h1>
-          <p className="text-neutral-400 text-[15px]" style={{ marginBottom: "24px" }}>
+          <p className="text-body text-[15px]" style={{ marginBottom: "24px" }}>
             Your request is saved. We review early access requests in the order they come in, and you'll hear from us by email within two business days to get your shop set up personally.
           </p>
-          <p className="text-neutral-500 text-[13px]" style={{ marginBottom: "32px" }}>
+          <p className="text-muted text-[13px]" style={{ marginBottom: "32px" }}>
             In the meantime, here's what you're getting: a 13-stage production board, materials tracking, cut lists, shop floor time tracking, invoicing, and reports that actually tell you which jobs make money.
           </p>
-          <Link href="/" className="inline-flex items-center gap-2 text-amber-500 font-semibold text-[14px]">
+          <Link href="/" className="inline-flex items-center gap-2 text-accent-deep font-semibold text-[14px]">
             Back to CabinetShop.io <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -52,19 +53,16 @@ export default function EarlyAccessPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-ink" style={{ padding: "24px" }}>
+    <main className="min-h-screen flex items-center justify-center bg-paper" style={{ padding: "24px" }}>
       <div className="w-full max-w-lg">
         <div className="text-center" style={{ marginBottom: "32px" }}>
-          <Link href="/" className="inline-flex items-center gap-2.5 font-extrabold text-[18px]" style={{ marginBottom: "24px" }}>
-            <span className="w-8 h-8 rounded-md bg-ink border border-neutral-800 grid place-items-center">
-              <span className="block w-3.5 h-0.5 bg-amber-500 shadow-[0_4px_0_#f59e0b,0_-4px_0_#f59e0b]" />
-            </span>
-            CabinetShop<span className="text-amber-500">.io</span>
+          <Link href="/" className="inline-flex items-center" style={{ marginBottom: "24px" }}>
+            <Brand />
           </Link>
           <h1 className="text-[32px] font-extrabold tracking-tight" style={{ marginTop: "24px", marginBottom: "8px" }}>
             Request Early Access
           </h1>
-          <p className="text-neutral-400 text-[15px]">
+          <p className="text-body text-[15px]">
             We're onboarding shops one at a time to make sure every setup is dialed. Tell us about your shop and we'll get you in.
           </p>
         </div>
@@ -111,11 +109,11 @@ export default function EarlyAccessPage() {
               <input className="input" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="www.acmecabinets.com" />
             </div>
           </div>
-          {err && <div className="text-red-400 text-[12px]" style={{ marginTop: "12px" }}>{err}</div>}
+          {err && <div className="text-danger text-[12px]" style={{ marginTop: "12px" }}>{err}</div>}
           <button type="submit" className="btn btn-primary w-full justify-center" style={{ marginTop: "24px" }} disabled={loading}>
             {loading ? "Submitting..." : "Request Early Access"}
           </button>
-          <p className="text-neutral-600 text-[11px] text-center" style={{ marginTop: "16px" }}>
+          <p className="text-muted text-[11px] text-center" style={{ marginTop: "16px" }}>
             Free to start. No credit card. We'll set up your shop personally.
           </p>
         </form>

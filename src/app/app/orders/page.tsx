@@ -5,11 +5,11 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 const STATUS_COLORS: Record<string, string> = {
-  Draft: "text-neutral-400",
-  Sent: "text-blue-400",
-  Confirmed: "text-amber-500",
-  Received: "text-emerald-400",
-  Closed: "text-neutral-600",
+  Draft: "text-body",
+  Sent: "text-info",
+  Confirmed: "text-accent-deep",
+  Received: "text-ok",
+  Closed: "text-muted",
 };
 
 export default function OrdersPage() {
@@ -36,7 +36,7 @@ export default function OrdersPage() {
           <tbody>
             {pos.length === 0 && (
               <tr>
-                <td colSpan={8} className="text-center py-12 text-neutral-500 text-[13px]">
+                <td colSpan={8} className="text-center py-12 text-muted text-[13px]">
                   No purchase orders yet. Track material orders per supplier and job
                   {canWrite ? " with New PO above." : "."}
                 </td>
@@ -46,25 +46,25 @@ export default function OrdersPage() {
               const proj = projects.find((x) => x.id === p.projectId);
               return (
                 <tr key={p.id}>
-                  <td className="font-mono text-[12px] text-amber-500">{p.poNumber}</td>
-                  <td className="font-semibold text-white">{p.supplier}</td>
+                  <td className="font-mono text-[12px] text-accent-deep">{p.poNumber}</td>
+                  <td className="font-semibold text-ink">{p.supplier}</td>
                   <td>{proj?.name || "—"}</td>
                   <td>
                     <select
                       value={p.status}
                       disabled={!canWrite}
                       onChange={(e) => updatePO(p.id, { status: e.target.value as any })}
-                      className={`bg-transparent border border-neutral-800 rounded px-2 py-1 text-[12px] font-semibold disabled:opacity-60 ${STATUS_COLORS[p.status]}`}
+                      className={`bg-transparent border border-line rounded px-2 py-1 text-[12px] font-semibold disabled:opacity-60 ${STATUS_COLORS[p.status]}`}
                     >
                       <option>Draft</option><option>Sent</option><option>Confirmed</option><option>Received</option><option>Closed</option>
                     </select>
                   </td>
-                  <td className="font-bold text-white">{fmtMoney(p.total)}</td>
+                  <td className="font-bold text-ink">{fmtMoney(p.total)}</td>
                   <td>{p.expectedDate}</td>
-                  <td className="text-neutral-500">{p.createdAt}</td>
+                  <td className="text-muted">{p.createdAt}</td>
                   <td>
                     {canManage && (
-                      <button className="text-neutral-700 hover:text-red-400" onClick={() => { if (confirm("Delete?")) deletePO(p.id); }}>
+                      <button className="text-muted hover:text-danger" onClick={() => { if (confirm("Delete?")) deletePO(p.id); }}>
                         <Trash2 className="w-4 h-4" />
                       </button>
                     )}
@@ -77,7 +77,7 @@ export default function OrdersPage() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
           <div className="card max-w-lg w-full p-7" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold mb-5">New Purchase Order</h2>
             <div className="space-y-3">

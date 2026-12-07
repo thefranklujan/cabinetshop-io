@@ -20,8 +20,8 @@ export default function ClientsPage() {
       />
 
       {clients.length === 0 && (
-        <div className="card p-12 text-center text-neutral-500 text-[13px]">
-          <Mail className="w-6 h-6 mx-auto mb-2 text-neutral-700" />
+        <div className="card p-12 text-center text-muted text-[13px]">
+          <Mail className="w-6 h-6 mx-auto mb-2 text-muted" />
           No clients yet. Your homeowners, designers, GCs, and builders live here
           {canWrite ? " — start with New Client above." : "."}
         </div>
@@ -34,31 +34,31 @@ export default function ClientsPage() {
             <div key={c.id} className="card p-5 hover:border-amber-500/30 transition">
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <div className="text-[16px] font-bold text-white">{c.name}</div>
+                  <div className="text-[16px] font-bold text-ink">{c.name}</div>
                   <span className="chip mt-1">{c.type}</span>
                 </div>
                 {canManage && (
                   <button
                     onClick={() => { if (confirm(`Delete ${c.name}?`)) deleteClient(c.id); }}
-                    className="text-neutral-700 hover:text-red-400"
+                    className="text-muted hover:text-danger"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
               </div>
-              <div className="space-y-1.5 text-[12px] text-neutral-400 mb-4">
-                <div className="flex items-center gap-2"><Mail className="w-3 h-3 text-neutral-600" /> {c.email}</div>
-                <div className="flex items-center gap-2"><Phone className="w-3 h-3 text-neutral-600" /> {c.phone}</div>
-                <div className="flex items-center gap-2"><MapPin className="w-3 h-3 text-neutral-600" /> {c.address}</div>
+              <div className="space-y-1.5 text-[12px] text-body mb-4">
+                <div className="flex items-center gap-2"><Mail className="w-3 h-3 text-muted" /> {c.email}</div>
+                <div className="flex items-center gap-2"><Phone className="w-3 h-3 text-muted" /> {c.phone}</div>
+                <div className="flex items-center gap-2"><MapPin className="w-3 h-3 text-muted" /> {c.address}</div>
               </div>
-              <div className="flex justify-between pt-3 border-t border-neutral-900">
+              <div className="flex justify-between pt-3 border-t border-line">
                 <div>
-                  <div className="text-[10px] uppercase text-neutral-600 font-bold">Projects</div>
-                  <div className="text-lg font-extrabold text-white">{cProjects.length}</div>
+                  <div className="text-[10px] uppercase text-muted font-bold">Projects</div>
+                  <div className="text-lg font-extrabold text-ink">{cProjects.length}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] uppercase text-neutral-600 font-bold">Lifetime</div>
-                  <div className="text-lg font-extrabold text-amber-500">{fmtMoney(lifetime)}</div>
+                  <div className="text-[10px] uppercase text-muted font-bold">Lifetime</div>
+                  <div className="text-lg font-extrabold text-accent-deep">{fmtMoney(lifetime)}</div>
                 </div>
               </div>
             </div>
@@ -67,7 +67,7 @@ export default function ClientsPage() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
           <div className="card max-w-lg w-full p-7" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold mb-5">New Client</h2>
             <div className="space-y-3">

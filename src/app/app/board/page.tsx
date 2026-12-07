@@ -11,10 +11,10 @@ import Link from "next/link";
 import { GripVertical, ChevronLeft, ChevronRight, ShieldAlert, AlertTriangle, Clock } from "lucide-react";
 
 const PRIORITY_COLOR: Record<string, string> = {
-  Low: "text-neutral-500",
-  Normal: "text-blue-400",
-  High: "text-orange-400",
-  Rush: "text-red-400",
+  Low: "text-muted",
+  Normal: "text-info",
+  High: "text-warn",
+  Rush: "text-danger",
 };
 
 type PendingMove = { project: Project; target: Stage; check: MoveCheck };
@@ -85,14 +85,14 @@ export default function BoardPage() {
               key={stage}
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => handleDrop(stage)}
-              className="flex-none w-[260px] bg-[#0e0e0e] border border-line rounded-xl p-3"
+              className="flex-none w-[260px] bg-surface-2 border border-line rounded-xl p-3"
             >
               <div className="flex items-center justify-between mb-3 px-1">
                 <div>
-                  <div className="text-[11px] uppercase tracking-wider font-bold text-neutral-400">
+                  <div className="text-[11px] uppercase tracking-wider font-bold text-body">
                     {stage}
                   </div>
-                  <div className="text-[10px] text-neutral-600 mt-0.5">{fmtMoney(value)}</div>
+                  <div className="text-[10px] text-muted mt-0.5">{fmtMoney(value)}</div>
                 </div>
                 <span className="chip chip-accent">{cards.length}</span>
               </div>
@@ -106,33 +106,33 @@ export default function BoardPage() {
                       key={p.id}
                       draggable={canWrite}
                       onDragStart={() => canWrite && setDragId(p.id)}
-                      className={`bg-[#161616] border rounded-lg p-3 hover:border-amber-500/40 group ${canWrite ? "cursor-grab" : ""} ${blocked ? "border-red-500/40" : "border-neutral-800"}`}
+                      className={`bg-surface border rounded-lg p-3 hover:border-amber-500/40 group ${canWrite ? "cursor-grab" : ""} ${blocked ? "border-danger/40" : "border-line"}`}
                     >
                       <div className="flex items-start gap-2 mb-2">
-                        <GripVertical className="w-3 h-3 text-neutral-700 mt-0.5 shrink-0" />
+                        <GripVertical className="w-3 h-3 text-muted mt-0.5 shrink-0" />
                         <div className="flex-1 min-w-0">
-                          <div className="text-[10px] text-neutral-600 font-mono">{p.jobNumber}</div>
-                          <div className="text-[13px] font-bold text-white truncate">{p.name}</div>
-                          <div className="text-[11px] text-neutral-500 truncate">{client?.name}</div>
+                          <div className="text-[10px] text-muted font-mono">{p.jobNumber}</div>
+                          <div className="text-[13px] font-bold text-ink truncate">{p.name}</div>
+                          <div className="text-[11px] text-muted truncate">{client?.name}</div>
                         </div>
                         {blocked && (
                           <Link href="/app/constraints" title="This job has an open blocker or is waiting on someone" className="shrink-0">
-                            <ShieldAlert className="w-3.5 h-3.5 text-red-400" />
+                            <ShieldAlert className="w-3.5 h-3.5 text-danger" />
                           </Link>
                         )}
                       </div>
                       <div className="flex items-center justify-between text-[11px]">
                         <span className={`font-semibold ${PRIORITY_COLOR[p.priority]}`}>● {p.priority}</span>
-                        <span className="text-amber-500 font-bold">{fmtMoney(p.contractTotal)}</span>
+                        <span className="text-accent-deep font-bold">{fmtMoney(p.contractTotal)}</span>
                       </div>
                       <div className="flex items-center justify-between mt-1 gap-2">
-                        <div className="text-[10px] text-neutral-600 truncate">Due {p.dueDate}</div>
+                        <div className="text-[10px] text-muted truncate">Due {p.dueDate}</div>
                         <div className="flex items-center gap-1.5 shrink-0">
                           {p.stage !== "Complete" && (
                             <span
                               title={`${age} day${age === 1 ? "" : "s"} in ${p.stage}`}
                               className={`text-[10px] font-semibold flex items-center gap-0.5 ${
-                                age >= 14 ? "text-red-400" : age >= 7 ? "text-orange-400" : "text-neutral-600"
+                                age >= 14 ? "text-danger" : age >= 7 ? "text-warn" : "text-muted"
                               }`}
                             >
                               <Clock className="w-2.5 h-2.5" /> {age}d
@@ -147,13 +147,13 @@ export default function BoardPage() {
                         <div className="opacity-0 group-hover:opacity-100 transition flex gap-1 mt-2">
                           <button
                             onClick={() => moveOne(p.id, -1)}
-                            className="flex-1 py-1 rounded bg-neutral-900 hover:bg-neutral-800 text-neutral-400 text-[10px] flex items-center justify-center gap-1"
+                            className="flex-1 py-1 rounded bg-surface-2 hover:bg-line text-body text-[10px] flex items-center justify-center gap-1"
                           >
                             <ChevronLeft className="w-3 h-3" /> Back
                           </button>
                           <button
                             onClick={() => moveOne(p.id, 1)}
-                            className="flex-1 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 text-[10px] flex items-center justify-center gap-1"
+                            className="flex-1 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-accent-deep text-[10px] flex items-center justify-center gap-1"
                           >
                             Forward <ChevronRight className="w-3 h-3" />
                           </button>
@@ -163,7 +163,7 @@ export default function BoardPage() {
                   );
                 })}
                 {cards.length === 0 && (
-                  <div className="text-center py-6 text-[11px] text-neutral-700 border-2 border-dashed border-neutral-900 rounded-lg">
+                  <div className="text-center py-6 text-[11px] text-muted border-2 border-dashed border-line rounded-lg">
                     Drop here
                   </div>
                 )}
@@ -176,24 +176,24 @@ export default function BoardPage() {
       {panelProject && <ReadinessPanel project={panelProject} onClose={() => setPanelProject(null)} />}
 
       {pending && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4">
           <div className="card max-w-md w-full p-7">
             {pending.check.blocked.length > 0 ? (
               <>
                 <h2 className="text-xl font-bold mb-2 flex items-center gap-2">
-                  <ShieldAlert className="w-5 h-5 text-red-400" /> Job is not cleared for {pending.target}
+                  <ShieldAlert className="w-5 h-5 text-danger" /> Job is not cleared for {pending.target}
                 </h2>
-                <p className="text-[13px] text-neutral-400 mb-4">
+                <p className="text-[13px] text-body mb-4">
                   These approvals must be resolved before {pending.project.name} moves forward:
                 </p>
                 <ul className="space-y-1.5 mb-5">
                   {pending.check.blocked.map(({ def }) => (
-                    <li key={def.key} className="text-[13px] text-red-400 flex items-center gap-2">
+                    <li key={def.key} className="text-[13px] text-danger flex items-center gap-2">
                       <ShieldAlert className="w-3.5 h-3.5" /> {def.label}
                     </li>
                   ))}
                   {pending.check.warnings.map(({ def }) => (
-                    <li key={def.key} className="text-[13px] text-amber-500 flex items-center gap-2">
+                    <li key={def.key} className="text-[13px] text-accent-deep flex items-center gap-2">
                       <AlertTriangle className="w-3.5 h-3.5" /> {def.label}
                     </li>
                   ))}
@@ -220,7 +220,7 @@ export default function BoardPage() {
                   </>
                 ) : (
                   <div className="flex gap-2 justify-end">
-                    <span className="text-[12px] text-neutral-500 self-center mr-auto">
+                    <span className="text-[12px] text-muted self-center mr-auto">
                       An owner or admin can override this.
                     </span>
                     <button className="btn btn-primary" onClick={() => setPending(null)}>OK</button>
@@ -230,14 +230,14 @@ export default function BoardPage() {
             ) : (
               <>
                 <h2 className="text-xl font-bold mb-2 flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5 text-amber-500" /> Heads up before {pending.target}
+                  <AlertTriangle className="w-5 h-5 text-accent-deep" /> Heads up before {pending.target}
                 </h2>
-                <p className="text-[13px] text-neutral-400 mb-4">
+                <p className="text-[13px] text-body mb-4">
                   {pending.project.name} is missing:
                 </p>
                 <ul className="space-y-1.5 mb-5">
                   {pending.check.warnings.map(({ def }) => (
-                    <li key={def.key} className="text-[13px] text-amber-500 flex items-center gap-2">
+                    <li key={def.key} className="text-[13px] text-accent-deep flex items-center gap-2">
                       <AlertTriangle className="w-3.5 h-3.5" /> {def.label}
                     </li>
                   ))}

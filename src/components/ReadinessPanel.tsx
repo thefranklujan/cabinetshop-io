@@ -15,29 +15,29 @@ const GATE_STATUS_OPTIONS: { value: GateStatus; label: string }[] = [
 ];
 
 const GATE_STATUS_COLOR: Record<GateStatus, string> = {
-  not_started: "text-neutral-500",
-  in_progress: "text-blue-400",
-  waiting_external: "text-orange-400",
-  approved: "text-emerald-400",
-  declined: "text-red-400",
-  n_a: "text-neutral-600",
+  not_started: "text-muted",
+  in_progress: "text-info",
+  waiting_external: "text-external",
+  approved: "text-ok",
+  declined: "text-danger",
+  n_a: "text-muted",
 };
 
 export function ReadinessChip({ project, ctx, onClick }: { project: Project; ctx: DerivationCtx; onClick?: () => void }) {
   const r = readinessFor(project, ctx);
   if (r.phase === "released") {
     return (
-      <button onClick={onClick} className="chip text-emerald-400 border-emerald-500/30 whitespace-nowrap">
+      <button onClick={onClick} className="chip text-ok border-ok/30 whitespace-nowrap">
         In production
       </button>
     );
   }
   return r.ready ? (
-    <button onClick={onClick} className="chip text-emerald-400 border-emerald-500/30 whitespace-nowrap">
+    <button onClick={onClick} className="chip text-ok border-ok/30 whitespace-nowrap">
       ✓ Ready
     </button>
   ) : (
-    <button onClick={onClick} className="chip text-amber-500 border-amber-500/30 whitespace-nowrap">
+    <button onClick={onClick} className="chip text-accent-deep border-amber-500/30 whitespace-nowrap">
       {r.missing.length} to go
     </button>
   );
@@ -52,47 +52,47 @@ export function ReadinessPanel({ project, onClose }: { project: Project; onClose
   const legacy = projectGates.length === 0;
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="card max-w-2xl w-full p-7 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between mb-1">
           <h2 className="text-xl font-bold">{project.name}</h2>
-          <button onClick={onClose} className="text-neutral-600 hover:text-white"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="text-muted hover:text-ink"><X className="w-5 h-5" /></button>
         </div>
         <div className="text-[13px] mb-6">
           {readiness.phase === "released" ? (
-            <span className="text-emerald-400">In production since {project.releasedAt?.slice(0, 10) || "—"}</span>
+            <span className="text-ok">In production since {project.releasedAt?.slice(0, 10) || "—"}</span>
           ) : readiness.ready ? (
-            <span className="text-emerald-400">Ready for production. Everything required is in place.</span>
+            <span className="text-ok">Ready for production. Everything required is in place.</span>
           ) : (
-            <span className="text-amber-500">Not ready for production · {readiness.missing.length} item{readiness.missing.length === 1 ? "" : "s"} open</span>
+            <span className="text-accent-deep">Not ready for production · {readiness.missing.length} item{readiness.missing.length === 1 ? "" : "s"} open</span>
           )}
         </div>
 
-        <h3 className="text-[12px] uppercase tracking-wider font-bold text-neutral-400 mb-3">Readiness checklist</h3>
+        <h3 className="text-[12px] uppercase tracking-wider font-bold text-body mb-3">Readiness checklist</h3>
         <div className="space-y-1 mb-7">
           {items.map((item) => {
             const Icon = item.state === "done" ? CheckCircle2 : item.state === "n_a" ? MinusCircle : Circle;
-            const color = item.state === "done" ? "text-emerald-400" : item.state === "n_a" ? "text-neutral-600" : "text-neutral-500";
+            const color = item.state === "done" ? "text-ok" : item.state === "n_a" ? "text-muted" : "text-muted";
             const clickable = canWrite && !item.fromAuto;
             return (
-              <div key={item.key} className="flex items-center gap-3 py-1.5 border-b border-neutral-900 last:border-0">
+              <div key={item.key} className="flex items-center gap-3 py-1.5 border-b border-line last:border-0">
                 <button
                   disabled={!clickable}
                   onClick={() => setChecklistItem(project.id, item.key, item.label, item.state === "pending" ? "done" : "pending")}
-                  className={`${color} ${clickable ? "hover:text-emerald-300" : "cursor-default"}`}
+                  className={`${color} ${clickable ? "hover:text-ok" : "cursor-default"}`}
                   title={item.fromAuto ? "Set automatically from job data" : clickable ? "Toggle" : ""}
                 >
                   <Icon className="w-4 h-4" />
                 </button>
-                <span className={`flex-1 text-[13px] ${item.state === "done" ? "text-neutral-400" : "text-white"}`}>
+                <span className={`flex-1 text-[13px] ${item.state === "done" ? "text-body" : "text-ink"}`}>
                   {item.label}
-                  {!item.required && <span className="text-neutral-600 text-[11px] ml-2">optional</span>}
+                  {!item.required && <span className="text-muted text-[11px] ml-2">optional</span>}
                 </span>
-                {item.fromAuto && <span className="text-[10px] text-neutral-600 uppercase">auto</span>}
+                {item.fromAuto && <span className="text-[10px] text-muted uppercase">auto</span>}
                 {clickable && item.state !== "n_a" && (
                   <button
                     onClick={() => setChecklistItem(project.id, item.key, item.label, "n_a")}
-                    className="text-[10px] text-neutral-700 hover:text-neutral-400 uppercase"
+                    className="text-[10px] text-muted hover:text-body uppercase"
                   >
                     n/a
                   </button>
@@ -102,9 +102,9 @@ export function ReadinessPanel({ project, onClose }: { project: Project; onClose
           })}
         </div>
 
-        <h3 className="text-[12px] uppercase tracking-wider font-bold text-neutral-400 mb-1">Approval gates</h3>
+        <h3 className="text-[12px] uppercase tracking-wider font-bold text-body mb-1">Approval gates</h3>
         {legacy && (
-          <p className="text-[11px] text-neutral-600 mb-3">
+          <p className="text-[11px] text-muted mb-3">
             This job predates gates, so unmet gates warn instead of blocking. Updating any gate keeps that behavior.
           </p>
         )}
@@ -114,16 +114,16 @@ export function ReadinessPanel({ project, onClose }: { project: Project; onClose
             const status: GateStatus = gate?.status ?? "not_started";
             const mode = legacy ? "warn" : gate?.mode ?? def.defaultMode;
             return (
-              <div key={def.key} className="flex items-center gap-3 py-1.5 border-b border-neutral-900 last:border-0">
+              <div key={def.key} className="flex items-center gap-3 py-1.5 border-b border-line last:border-0">
                 {mode === "block" ? (
-                  <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
+                  <ShieldAlert className="w-4 h-4 text-accent-deep shrink-0" />
                 ) : (
-                  <ShieldCheck className="w-4 h-4 text-neutral-600 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-muted shrink-0" />
                 )}
                 <div className="flex-1 min-w-0">
-                  <div className="text-[13px] text-white">{def.label}</div>
-                  <div className="text-[11px] text-neutral-600 truncate">
-                    {def.hint} · gates <span className="text-neutral-500">{def.blocksStage}</span> · {mode === "block" ? "blocks" : "warns"}
+                  <div className="text-[13px] text-ink">{def.label}</div>
+                  <div className="text-[11px] text-muted truncate">
+                    {def.hint} · gates <span className="text-muted">{def.blocksStage}</span> · {mode === "block" ? "blocks" : "warns"}
                   </div>
                 </div>
                 {canWrite ? (
@@ -133,12 +133,12 @@ export function ReadinessPanel({ project, onClose }: { project: Project; onClose
                       value={gate?.dueDate || ""}
                       onChange={(e) => setGateDueDate(project.id, def.key, e.target.value)}
                       title="Approval due date — past due shows on the Constraints board"
-                      className="bg-[#0f0f0f] border border-line rounded-lg px-2 py-1.5 text-[11px] text-neutral-400 outline-none focus:border-amber-500 w-[120px]"
+                      className="bg-surface border border-line rounded-lg px-2 py-1.5 text-[11px] text-body outline-none focus:border-accent-deep w-[120px]"
                     />
                     <select
                       value={status}
                       onChange={(e) => setGateStatus(project.id, def.key, e.target.value as GateStatus)}
-                      className={`bg-[#0f0f0f] border border-line rounded-lg px-2.5 py-1.5 text-[12px] outline-none focus:border-amber-500 ${GATE_STATUS_COLOR[status]}`}
+                      className={`bg-surface border border-line rounded-lg px-2.5 py-1.5 text-[12px] outline-none focus:border-accent-deep ${GATE_STATUS_COLOR[status]}`}
                     >
                       {GATE_STATUS_OPTIONS.map((o) => (
                         <option key={o.value} value={o.value}>{o.label}</option>
@@ -155,7 +155,7 @@ export function ReadinessPanel({ project, onClose }: { project: Project; onClose
           })}
         </div>
 
-        <div className="mt-7 pt-6 border-t border-neutral-900">
+        <div className="mt-7 pt-6 border-t border-line">
           <JobTimeline projectId={project.id} />
         </div>
       </div>

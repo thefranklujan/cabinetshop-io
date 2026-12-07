@@ -40,9 +40,9 @@ export default function ContactForm() {
     return (
       <div className="card p-8 text-center">
         <h2 className="text-[20px] font-extrabold mb-2">Got it.</h2>
-        <p className="text-[14px] text-neutral-400">
+        <p className="text-[14px] text-body">
           Your message is saved and the founder reads every one. You&apos;ll hear back at{" "}
-          <span className="text-amber-500">{form.email}</span>, usually within one business day.
+          <span className="text-accent-deep">{form.email}</span>, usually within one business day.
         </p>
       </div>
     );
@@ -51,7 +51,7 @@ export default function ContactForm() {
   return (
     <form onSubmit={submit} className="card p-8 space-y-4">
       <h2 className="text-[20px] font-extrabold mb-2">Send us a note</h2>
-      <p className="text-[13px] text-neutral-500 mb-4">Tell us about your shop. We&apos;ll get back fast.</p>
+      <p className="text-[13px] text-muted mb-4">Tell us about your shop. We&apos;ll get back fast.</p>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <div className="label">Your Name</div>
@@ -77,7 +77,7 @@ export default function ContactForm() {
           placeholder="Tell us about your shop, your team size, what tools you're using today…"
         />
       </div>
-      {err && <div className="text-red-400 text-[12px]">{err}</div>}
+      {err && <div className="text-danger text-[12px]">{err}</div>}
       <button
         type="submit"
         disabled={state === "sending"}
@@ -85,9 +85,9 @@ export default function ContactForm() {
       >
         {state === "sending" ? "Sending…" : "Send message →"}
       </button>
-      <p className="text-[11px] text-neutral-600 text-center">
+      <p className="text-[11px] text-muted text-center">
         Or just email us directly at{" "}
-        <a href="mailto:hello@cabinetshop.io" className="text-amber-500">
+        <a href="mailto:hello@cabinetshop.io" className="text-accent-deep">
           hello@cabinetshop.io
         </a>
       </p>
