@@ -28,14 +28,25 @@ export type Client = {
   createdAt: string;
 };
 
+export type SalesStatus = "new" | "contacted" | "estimate_sent" | "won" | "lost";
+
 export type Project = {
   id: string;
   jobNumber: string;
   name: string;
   clientId: string;
   stage: Stage;
-  contractTotal: number;
+  /** null = no price known yet (an inquiry); 0 is an explicit $0 */
+  contractTotal: number | null;
   paid: number;
+  /** null on rows created before sales tracking (see src/lib/sales.ts) */
+  salesStatus?: SalesStatus | null;
+  leadSource?: string;
+  estimateSentAt?: string;
+  decisionDate?: string;
+  lostReason?: string;
+  wonAt?: string;
+  wonAmount?: number | null;
   startDate: string;
   dueDate: string;
   description?: string;
@@ -169,6 +180,8 @@ export type Task = {
   waitingOn?: WaitingOn;
   stage?: string;
   doneAt?: string;
+  /** "callback" = a sales follow-up shown on Follow-ups; "task" = shop work */
+  kind?: "task" | "callback";
   createdAt: string;
 };
 

@@ -6,6 +6,13 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "cabinetshop-local",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "set -a && . supabase/.temp/cabinetshop-local/app.env && set +a && exec npm run dev -- --hostname 127.0.0.1 --port 57430"],
+      "port": 57430,
+      "url": "http://127.0.0.1:57430"
     }
   ]
 }

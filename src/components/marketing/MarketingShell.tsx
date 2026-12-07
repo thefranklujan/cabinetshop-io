@@ -13,7 +13,7 @@ export default function MarketingShell({ children }: { children: React.ReactNode
   return (
     <div className="min-h-screen bg-paper text-ink">
       <header className="sticky top-0 z-40 bg-surface border-b border-line">
-        <div className="max-w-[1240px] mx-auto px-2 min-[375px]:px-7 py-4 flex items-center justify-between">
+        <div className="max-w-[1240px] mx-auto px-2 min-[375px]:px-4 sm:px-7 py-4 flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center">
             <Brand />
           </Link>
@@ -24,15 +24,15 @@ export default function MarketingShell({ children }: { children: React.ReactNode
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <Link href="/sign-in" className="hidden sm:inline-flex text-[13px] font-semibold text-body hover:text-ink px-3 py-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Link href="/sign-in" className="hidden min-[375px]:inline-flex items-center whitespace-nowrap min-h-[44px] text-[13px] font-semibold text-body hover:text-ink px-1 sm:px-3 py-2">
               Sign in
             </Link>
             <Link
               href="/sign-up"
-              className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-ink font-bold text-[13px] px-4 py-2.5 rounded-lg transition"
+              className="inline-flex items-center gap-2 whitespace-nowrap bg-amber-500 hover:bg-amber-400 text-ink font-bold text-[13px] px-3 sm:px-4 py-2.5 rounded-lg transition"
             >
-              Start free →
+              Start free<span className="hidden sm:inline"> →</span>
             </Link>
           </div>
         </div>

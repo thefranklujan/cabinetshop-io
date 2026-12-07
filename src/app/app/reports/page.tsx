@@ -2,6 +2,7 @@
 import { PageHeader } from "@/components/frame/Frame";
 import { useStore, fmtMoney } from "@/lib/store";
 import { STAGES } from "@/lib/types";
+import { isLost, bookedTotal, openTotal } from "@/lib/sales";
 
 export default function ReportsPage() {
   const { projects, clients, invoices, materials, time } = useStore();
@@ -9,18 +10,20 @@ export default function ReportsPage() {
   const revenueByClient = clients
     .map((c) => ({
       name: c.name,
-      total: projects.filter((p) => p.clientId === c.id).reduce((s, p) => s + p.contractTotal, 0),
+      total: bookedTotal(projects.filter((p) => p.clientId === c.id)).total,
     }))
     .filter((c) => c.total > 0)
     .sort((a, b) => b.total - a.total);
 
   const stageValue = STAGES.map((s) => ({
     stage: s,
-    value: projects.filter((p) => p.stage === s).reduce((sum, p) => sum + p.contractTotal, 0),
+    value: projects.filter((p) => p.stage === s && !isLost(p)).reduce((sum, p) => sum + (p.contractTotal ?? 0), 0),
   }));
 
   const inventoryValue = materials.reduce((s, m) => s + m.costPerUnit * m.inStock, 0);
-  const totalContract = projects.reduce((s, p) => s + p.contractTotal, 0);
+  const booked = bookedTotal(projects);
+  const open = openTotal(projects);
+  const totalContract = booked.total;
   const totalCollected = invoices.filter((i) => i.status === "Paid").reduce((s, i) => s + i.amount, 0);
   const totalHours = time.reduce((s, t) => s + (t.hours || 0), 0);
   const maxRev = Math.max(...revenueByClient.map((r) => r.total), 1);
@@ -31,7 +34,7 @@ export default function ReportsPage() {
       <PageHeader title="Reports & KPIs" sub="Numbers that actually run a cabinet shop." />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
-        <div className="card p-5"><div className="label">Total Contract Volume</div><div className="text-2xl font-extrabold text-accent-deep">{fmtMoney(totalContract)}</div></div>
+        <div className="card p-5"><div className="label">Booked Work</div><div className="text-2xl font-extrabold text-accent-deep">{fmtMoney(totalContract)}</div><div className="text-[11px] text-muted mt-1">Won jobs. Open estimates: {fmtMoney(open.total)}{open.unknown ? ` + ${open.unknown} unpriced` : ""}</div></div>
         <div className="card p-5"><div className="label">Cash Collected</div><div className="text-2xl font-extrabold text-ok">{fmtMoney(totalCollected)}</div></div>
         <div className="card p-5"><div className="label">Inventory On Hand</div><div className="text-2xl font-extrabold text-ink">{fmtMoney(inventoryValue)}</div></div>
         <div className="card p-5"><div className="label">Shop Hours Logged</div><div className="text-2xl font-extrabold text-ink">{totalHours.toFixed(1)}h</div></div>

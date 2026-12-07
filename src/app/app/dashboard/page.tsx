@@ -44,7 +44,7 @@ export default function Dashboard() {
 
   // Money strip
   const wipProjects = projects.filter((p) => p.stage !== "Quote" && p.stage !== "Complete");
-  const wipValue = wipProjects.reduce((s, p) => s + p.contractTotal, 0);
+  const wipValue = wipProjects.reduce((s, p) => s + (p.contractTotal ?? 0), 0);
   const collected = invoices.filter((i) => i.status === "Paid").reduce((s, i) => s + i.amount, 0);
   const outstanding = invoices.filter((i) => i.status !== "Paid").reduce((s, i) => s + i.amount, 0);
 
@@ -61,7 +61,7 @@ export default function Dashboard() {
   const flow = [
     {
       label: "Ready for Production", value: readyJobs.length,
-      sub: readyJobs.length ? fmtMoney(readyJobs.reduce((s, p) => s + p.contractTotal, 0)) : "all clear",
+      sub: readyJobs.length ? fmtMoney(readyJobs.reduce((s, p) => s + (p.contractTotal ?? 0), 0)) : "all clear",
       icon: CheckCircle2, tone: "good" as const, href: "/app/projects",
     },
     {

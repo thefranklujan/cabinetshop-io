@@ -9,6 +9,7 @@ import type {
 import { GATE_DEFS, RELEASE_STAGE } from "./readiness";
 import { STAGES } from "./types";
 import { STARTER_TEMPLATES } from "./templates";
+import type { Plan } from "./plans";
 
 export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
 
@@ -31,8 +32,27 @@ type Store = {
   templateItems: TemplateItem[];
 };
 
+export type { Plan } from "./plans";
+
+export type NewInquiry = {
+  clientId?: string;
+  clientName?: string;
+  clientPhone?: string;
+  clientEmail?: string;
+  clientType?: Client["type"];
+  inquiryName: string;
+  request?: string;
+  callbackDate?: string;
+  callbackTitle?: string;
+};
+
 type Ctx = Store & {
   loading: boolean;
+  /** set when a read failed: screens show an error with retry instead of an empty shop */
+  loadError: string | null;
+  reload: () => Promise<void>;
+  /** "free" = one-owner callback CRM; "pro" = pipeline, simple jobs, team; "full" = Max and pilots */
+  plan: Plan;
   workspaceId: string | null;
   role: WorkspaceRole;
   /** owner/admin/member — may create and edit operational records */
@@ -40,11 +60,18 @@ type Ctx = Store & {
   /** owner/admin — may delete records and manage team/settings */
   canManage: boolean;
   setStore: React.Dispatch<React.SetStateAction<Store>>;
-  addClient: (c: Omit<Client, "id" | "createdAt">) => Promise<void>;
-  updateClient: (id: string, patch: Partial<Client>) => Promise<void>;
+  /** resolves true only when the save succeeded, so forms keep the draft on failure */
+  addClient: (c: Omit<Client, "id" | "createdAt">) => Promise<boolean>;
+  updateClient: (id: string, patch: Partial<Client>) => Promise<boolean>;
+  /** contact + inquiry + first callback in one database transaction; returns the inquiry id */
+  createInquiry: (i: NewInquiry) => Promise<string | null>;
+  /** records the first win once, even on a double tap; later calls change nothing */
+  markWon: (projectId: string, amount: number | null) => Promise<boolean>;
+  /** Set or change an estimate's amount; the old and new values go to the job's history. */
+  reviseEstimate: (projectId: string, amount: number | null, sentOn?: string) => Promise<boolean>;
   deleteClient: (id: string) => Promise<void>;
   addProject: (p: Omit<Project, "id" | "createdAt">, templateId?: string) => Promise<void>;
-  updateProject: (id: string, patch: Partial<Project>) => Promise<void>;
+  updateProject: (id: string, patch: Partial<Project>) => Promise<boolean>;
   deleteProject: (id: string) => Promise<void>;
   moveProjectStage: (id: string, stage: Stage) => Promise<void>;
   addMaterial: (m: Omit<Material, "id">) => Promise<void>;
@@ -68,8 +95,8 @@ type Ctx = Store & {
   setGateStatus: (projectId: string, gateKey: string, status: GateStatus) => Promise<void>;
   setGateDueDate: (projectId: string, gateKey: string, dueDate: string) => Promise<void>;
   setChecklistItem: (projectId: string, itemKey: string, label: string, status: "pending" | "done" | "n_a") => Promise<void>;
-  addTask: (t: Omit<Task, "id" | "createdAt">) => Promise<void>;
-  updateTask: (id: string, patch: Partial<Task>) => Promise<void>;
+  addTask: (t: Omit<Task, "id" | "createdAt">) => Promise<boolean>;
+  updateTask: (id: string, patch: Partial<Task>) => Promise<boolean>;
   deleteTask: (id: string) => Promise<void>;
   addMessage: (projectId: string, kind: MessageKind, body: string, gateId?: string) => Promise<void>;
   addTemplate: (name: string, jobType: string) => Promise<void>;
@@ -100,7 +127,13 @@ const toClient = (c: Partial<Client>) => ({
 
 const fromProject = (r: any): Project => ({
   id: r.id, jobNumber: r.job_number || "", name: r.name, clientId: r.client_id || "",
-  stage: r.stage as Stage, contractTotal: Number(r.contract_total || 0), paid: Number(r.paid || 0),
+  stage: r.stage as Stage,
+  contractTotal: r.contract_total == null ? null : Number(r.contract_total),
+  paid: Number(r.paid || 0),
+  salesStatus: r.sales_status ?? null, leadSource: r.lead_source || undefined,
+  estimateSentAt: r.estimate_sent_at || undefined, decisionDate: r.decision_date || undefined,
+  lostReason: r.lost_reason || undefined, wonAt: r.won_at || undefined,
+  wonAmount: r.won_amount == null ? null : Number(r.won_amount),
   startDate: r.start_date || "", dueDate: r.due_date || "", description: r.description,
   woodSpecies: r.wood_species, finish: r.finish, hardware: r.hardware,
   squareFeet: r.square_feet, cabinetCount: r.cabinet_count,
@@ -114,6 +147,24 @@ const toProject = (p: Partial<Project>) => ({
   finish: p.finish, hardware: p.hardware, square_feet: p.squareFeet,
   cabinet_count: p.cabinetCount, priority: p.priority,
 });
+const PROJECT_COLUMNS: Record<string, string> = {
+  jobNumber: "job_number", name: "name", clientId: "client_id", stage: "stage",
+  contractTotal: "contract_total", paid: "paid", startDate: "start_date", dueDate: "due_date",
+  description: "description", woodSpecies: "wood_species", finish: "finish", hardware: "hardware",
+  squareFeet: "square_feet", cabinetCount: "cabinet_count", priority: "priority",
+  salesStatus: "sales_status", leadSource: "lead_source", estimateSentAt: "estimate_sent_at",
+  decisionDate: "decision_date", lostReason: "lost_reason",
+};
+/** Only the fields present in the patch: an amount-only edit never clears the client or dates. */
+export const projectPatch = (patch: Partial<Project>) => {
+  const row: Record<string, unknown> = {};
+  for (const [camel, col] of Object.entries(PROJECT_COLUMNS)) {
+    if (!(camel in patch)) continue;
+    const v = (patch as Record<string, unknown>)[camel];
+    row[col] = v === "" ? null : v ?? null;
+  }
+  return row;
+};
 
 const fromMaterial = (r: any): Material => ({
   id: r.id, sku: r.sku || "", name: r.name, category: r.category, unit: r.unit || "ea",
@@ -186,13 +237,14 @@ const fromTask = (r: any): Task => ({
   dueDate: r.due_date || "", status: r.status, priority: r.priority,
   isBlocker: !!r.is_blocker, waitingOn: r.waiting_on || undefined,
   stage: r.stage || undefined, doneAt: r.done_at || undefined,
+  kind: r.kind === "callback" ? "callback" : "task",
   createdAt: r.created_at || "",
 });
 const toTask = (t: Partial<Task>) => ({
   project_id: t.projectId || null, title: t.title, owner_user_id: t.ownerUserId || null,
   team: t.team || null, due_date: t.dueDate || null, status: t.status,
   priority: t.priority, is_blocker: t.isBlocker ?? false, waiting_on: t.waitingOn || null,
-  stage: t.stage || null,
+  stage: t.stage || null, kind: t.kind ?? "task",
 });
 
 const fromMember = (r: any): Member => ({
@@ -223,14 +275,17 @@ export function StoreProvider({
   children,
   workspaceId,
   role = "viewer",
+  plan = "full",
 }: {
   children: React.ReactNode;
   workspaceId: string;
   role?: WorkspaceRole;
+  plan?: Plan;
 }) {
   const supabase = createClient();
   const [store, setStore] = useState<Store>(empty);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Client-side role gates. These mirror the RLS policies (security_pass_1) so the UI
   // fails fast with a clear message instead of bouncing off a silent RLS denial.
@@ -256,6 +311,35 @@ export function StoreProvider({
 
   const reload = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
+    if (plan !== "full") {
+      // Free and Pro load only what their screens use; Pro adds the estimate history.
+      const [c, p, tk, me, ac] = await Promise.all([
+        supabase.from("clients").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }),
+        supabase.from("projects").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }),
+        supabase.from("tasks").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }),
+        supabase.rpc("workspace_member_emails", { ws: workspaceId }),
+        plan === "pro"
+          ? supabase.from("activity").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }).limit(500)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+      const err = c.error || p.error || tk.error || me.error || ac.error;
+      if (err) {
+        setLoadError(err.message);
+        setLoading(false);
+        return;
+      }
+      setStore({
+        ...empty,
+        clients: (c.data || []).map(fromClient),
+        projects: (p.data || []).map(fromProject),
+        tasks: (tk.data || []).map(fromTask),
+        members: (me.data || []).map(fromMember),
+        activity: (ac.data || []).map(fromActivity),
+      });
+      setLoading(false);
+      return;
+    }
     // Scope every read to the active workspace. RLS already limits rows to the caller's
     // workspaces, but a user in multiple shops would otherwise see merged data — and the
     // workspace switcher depends on this filter to show the selected shop only.
@@ -277,6 +361,13 @@ export function StoreProvider({
       supabase.from("job_templates").select("*").eq("workspace_id", workspaceId).order("created_at"),
       supabase.from("template_items").select("*").eq("workspace_id", workspaceId).order("sort"),
     ]);
+    const err = [c, p, m, cl, po, te, sc, iv, ga, ck, tk, me, ms, ac, tp, ti].find((r) => r.error)?.error;
+    if (err) {
+      // Keep what was on screen; never replace it with an empty shop.
+      setLoadError(err.message);
+      setLoading(false);
+      return;
+    }
     setStore({
       clients: (c.data || []).map(fromClient),
       projects: (p.data || []).map(fromProject),
@@ -296,7 +387,7 @@ export function StoreProvider({
       templateItems: (ti.data || []).map(fromTemplateItem),
     });
     setLoading(false);
-  }, [supabase, workspaceId]);
+  }, [supabase, workspaceId, plan]);
 
   useEffect(() => {
     reload();
@@ -335,22 +426,61 @@ export function StoreProvider({
   const value: Ctx = {
     ...store,
     loading,
+    loadError,
+    reload,
+    plan,
     workspaceId,
     role,
     canWrite,
     canManage,
     setStore,
     addClient: async (c) => {
-      if (!canWrite) return denyWrite();
+      if (!canWrite) { denyWrite(); return false; }
       const { error } = await supabase.from("clients").insert({ ...toClient(c), ...ws });
-      if (failed("Adding the client", error)) return;
-      reload();
+      if (failed("Adding the client", error)) return false;
+      await reload();
+      return true;
     },
     updateClient: async (id, patch) => {
-      if (!canWrite) return denyWrite();
+      if (!canWrite) { denyWrite(); return false; }
       const { error } = await supabase.from("clients").update(toClient(patch)).eq("id", id);
-      if (failed("Saving the client", error)) return;
-      reload();
+      if (failed("Saving the client", error)) return false;
+      await reload();
+      return true;
+    },
+    createInquiry: async (i) => {
+      if (!canWrite) { denyWrite(); return null; }
+      const { data, error } = await supabase.rpc("create_inquiry", {
+        p_workspace: workspaceId,
+        p_client_id: i.clientId || null,
+        p_client_name: i.clientName ?? "",
+        p_client_phone: i.clientPhone ?? "",
+        p_client_email: i.clientEmail ?? "",
+        p_client_type: i.clientType ?? "Homeowner",
+        p_inquiry_name: i.inquiryName,
+        p_request: i.request ?? "",
+        p_callback_date: i.callbackDate || null,
+        p_callback_title: i.callbackTitle ?? "",
+      });
+      if (failed("Saving the inquiry", error)) return null;
+      await reload();
+      return (data as string) ?? null;
+    },
+    markWon: async (projectId, amount) => {
+      if (!canWrite) { denyWrite(); return false; }
+      const { error } = await supabase.rpc("mark_project_won", { p_project: projectId, p_amount: amount });
+      if (failed("Marking the job won", error)) return false;
+      await reload();
+      return true;
+    },
+    reviseEstimate: async (projectId, amount, sentOn) => {
+      if (!canWrite) { denyWrite(); return false; }
+      const { data, error } = await supabase.rpc("revise_estimate", {
+        p_project: projectId, p_amount: amount, p_sent: sentOn || null,
+      });
+      if (failed("Saving the estimate", error)) return false;
+      await reload();
+      return data === true;
     },
     deleteClient: async (id) => {
       if (!canManage) return denyDelete();
@@ -422,10 +552,11 @@ export function StoreProvider({
       reload();
     },
     updateProject: async (id, patch) => {
-      if (!canWrite) return denyWrite();
-      const { error } = await supabase.from("projects").update(toProject(patch)).eq("id", id);
-      if (failed("Saving the project", error)) return;
-      reload();
+      if (!canWrite) { denyWrite(); return false; }
+      const { error } = await supabase.from("projects").update(projectPatch(patch)).eq("id", id);
+      if (failed("Saving the project", error)) return false;
+      await reload();
+      return true;
     },
     deleteProject: async (id) => {
       if (!canManage) return denyDelete();
@@ -526,13 +657,14 @@ export function StoreProvider({
       reload();
     },
     addTask: async (t) => {
-      if (!canWrite) return denyWrite();
+      if (!canWrite) { denyWrite(); return false; }
       const { error } = await supabase.from("tasks").insert({ ...toTask(t), ...ws });
-      if (failed("Adding the task", error)) return;
-      reload();
+      if (failed("Adding the task", error)) return false;
+      await reload();
+      return true;
     },
     updateTask: async (id, patch) => {
-      if (!canWrite) return denyWrite();
+      if (!canWrite) { denyWrite(); return false; }
       const row: Record<string, unknown> = {};
       // Patch only the provided fields — toTask() would null out everything omitted.
       const full = toTask(patch);
@@ -546,8 +678,9 @@ export function StoreProvider({
       }
       if (patch.status) row.done_at = patch.status === "done" ? new Date().toISOString() : null;
       const { error } = await supabase.from("tasks").update(row).eq("id", id);
-      if (failed("Saving the task", error)) return;
-      reload();
+      if (failed("Saving the task", error)) return false;
+      await reload();
+      return true;
     },
     deleteTask: async (id) => {
       if (!canManage) return denyDelete();
@@ -714,5 +847,5 @@ export function useStore() {
   return ctx;
 }
 
-export const fmtMoney = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+export const fmtMoney = (n: number | null | undefined) =>
+  n == null ? "—" : n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });

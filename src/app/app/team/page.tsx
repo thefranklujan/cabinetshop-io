@@ -53,7 +53,12 @@ export default function TeamPage() {
       role,
     });
     setLoading(false);
-    if (error) return setErr(error.message);
+    if (error) {
+      // RLS refuses invites on Free (one person) and on a lapsed paid plan.
+      return setErr(error.code === "42501" || /row-level security/i.test(error.message)
+        ? "Your plan doesn't include teammates. Adding a team comes with Pro."
+        : error.message);
+    }
     setEmail("");
     setOpen(false);
     reload();
@@ -165,7 +170,7 @@ export default function TeamPage() {
             </div>
           )}
           <p className="text-[11px] text-muted mt-5 border-t border-line pt-4">
-            When someone signs up at CabinetShop.io with an invited email, they're automatically added to your shop.
+            When someone signs up at CabinetShop.io with an invited email, or signs in if they already have an account, they're added to your shop.
           </p>
         </div>
       </div>
