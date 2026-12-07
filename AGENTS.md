@@ -11,6 +11,7 @@ under `/platform/*`. `CLAUDE.md` is a symlink to this file.
   a different repo (`homeowners-rep`). Checked 2026-11-26: GitHub shows no deployments for this
   repo. Any `vercel --prod` run, and any repair of that link, waits for Frank; once the link is
   repaired a push to `main` will deploy, so update this line and the headquarters list then.
+  If this Mac shows domain parking, check authoritative DNS and fetch the branded HTTPS page at that address before reporting an outage.
 - **Database changes** reach production as reviewed SQL applied to the Supabase project, with the
   migration and its rollback kept in `supabase/migrations/`. Changing the live database waits for
   Frank.
@@ -23,6 +24,11 @@ under `/platform/*`. `CLAUDE.md` is a symlink to this file.
   is the source of truth. Platform admin is gated by the `is_platform_admin` RPC.
 - **Checks before calling work done:** `npm run check` (lint, typecheck, build) and `npm test`
   (vitest). Smoke script in `docs/SMOKE_TEST.md`.
+- **Local testing on Frank’s Mac:** From the repo root, `python3 supabase/.temp/cabinetshop-local/local.py start` runs the isolated Auth, database, API and mail catcher. Run `python3 supabase/.temp/cabinetshop-local/smoke.py` for the two-shop confirmation and contact visibility check.
+- **Plans:** only a workspace whose `plan` is `free` gets the Free callback CRM (Follow-ups,
+  Contacts, Settings). Every other value (`starter`, `shop`, `scale`) is a pilot with every
+  module; never map those to Free without Frank's reviewed pilot list. Money totals go through
+  `src/lib/sales.ts` so open estimates never count as booked work.
 - **Design:** `docs/design-spec.md`, from the July 2026 build. Re-read it before any redesign.
 
 ## Ask Frank first

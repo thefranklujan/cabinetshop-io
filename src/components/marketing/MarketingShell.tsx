@@ -27,7 +27,7 @@ export default function MarketingShell({ children }: { children: React.ReactNode
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/sign-in" className="hidden sm:inline-flex text-[13px] font-semibold text-neutral-300 hover:text-white px-3 py-2">
+            <Link href="/sign-in" className="inline-flex items-center whitespace-nowrap min-h-[44px] text-[13px] font-semibold text-neutral-300 hover:text-white px-2 sm:px-3 py-2">
               Sign in
             </Link>
             <Link

@@ -9,6 +9,7 @@ import { blockedProjectIds } from "@/lib/constraints";
 import { useState } from "react";
 import Link from "next/link";
 import { GripVertical, ChevronLeft, ChevronRight, ShieldAlert, AlertTriangle, Clock } from "lucide-react";
+import { isLost } from "@/lib/sales";
 
 const PRIORITY_COLOR: Record<string, string> = {
   Low: "text-neutral-500",
@@ -79,7 +80,7 @@ export default function BoardPage() {
       <div className="flex gap-3 overflow-x-auto pb-4">
         {STAGES.map((stage) => {
           const cards = projects.filter((p) => p.stage === stage);
-          const value = cards.reduce((s, p) => s + p.contractTotal, 0);
+          const value = cards.filter((p) => !isLost(p)).reduce((s, p) => s + (p.contractTotal ?? 0), 0);
           return (
             <div
               key={stage}

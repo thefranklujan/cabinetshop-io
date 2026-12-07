@@ -5,20 +5,21 @@ import { useState } from "react";
 import {
   LayoutDashboard, Users, FolderKanban, Trello, Boxes, Scissors,
   ShoppingCart, Clock, Calendar, Receipt, BarChart3, Settings,
-  Search, Menu, Plus, LogOut, ListTodo, AlertTriangle,
+  Search, Menu, Plus, LogOut, ListTodo, AlertTriangle, PhoneCall, Lock,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import type { WorkspaceRole } from "@/lib/store";
+import type { WorkspaceRole, Plan } from "@/lib/store";
 import FeedbackButton from "@/components/FeedbackButton";
 
-const NAV = [
+const NAV: { href: string; label: string; icon: typeof Users; manage?: boolean; free?: boolean }[] = [
+  { href: "/app/followups", label: "Follow-ups", icon: PhoneCall, free: true },
   { href: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/app/board", label: "Production Board", icon: Trello },
   { href: "/app/projects", label: "Projects", icon: FolderKanban },
   { href: "/app/tasks", label: "Tasks", icon: ListTodo },
   { href: "/app/constraints", label: "Constraints", icon: AlertTriangle },
-  { href: "/app/clients", label: "Clients", icon: Users },
+  { href: "/app/clients", label: "Contacts", icon: Users, free: true },
   { href: "/app/materials", label: "Materials", icon: Boxes },
   { href: "/app/cutlists", label: "Cut Lists", icon: Scissors },
   { href: "/app/orders", label: "Purchase Orders", icon: ShoppingCart },
@@ -27,7 +28,7 @@ const NAV = [
   { href: "/app/invoices", label: "Invoices", icon: Receipt },
   { href: "/app/reports", label: "Reports", icon: BarChart3 },
   { href: "/app/team", label: "Team", icon: Users, manage: true },
-  { href: "/app/settings", label: "Settings", icon: Settings, manage: true },
+  { href: "/app/settings", label: "Settings", icon: Settings, manage: true, free: true },
 ];
 
 export default function Frame({
@@ -37,6 +38,7 @@ export default function Frame({
   role = "viewer",
   workspaces = [],
   activeWorkspaceId = "",
+  plan = "full",
 }: {
   children: React.ReactNode;
   workspaceName?: string;
@@ -44,6 +46,7 @@ export default function Frame({
   role?: WorkspaceRole;
   workspaces?: { id: string; name: string }[];
   activeWorkspaceId?: string;
+  plan?: Plan;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -54,7 +57,12 @@ export default function Frame({
   // (RLS + the store role guards are the authoritative enforcement — this is the UI layer.)
   const canManage = role === "owner" || role === "admin";
   const canWrite = canManage || role === "member";
-  const nav = NAV.filter((item) => !item.manage || canManage);
+  const isFree = plan === "free";
+  const nav = NAV.filter((item) => (!item.manage || canManage) && (!isFree || item.free));
+  // A Free shop opening a paid module by direct link sees what it is, not a broken page.
+  // "/app" itself only redirects to the shop's home screen, so it is never locked.
+  const lockedPath = isFree && pathname !== "/app" &&
+    !NAV.some((item) => item.free && (pathname === item.href || pathname.startsWith(item.href + "/")));
 
   // Workspace switcher (only meaningful when the user belongs to >1 shop). Persists the
   // choice in a year-long cookie read by the app layout, then refreshes the server tree.
@@ -84,7 +92,7 @@ export default function Frame({
         }`}
       >
         <div className="px-6 py-6 border-b border-line">
-          <Link href="/app/dashboard" className="flex items-center gap-2.5 font-extrabold text-[17px]">
+          <Link href="/app" className="flex items-center gap-2.5 font-extrabold text-[17px]">
             <span className="w-8 h-8 rounded-md bg-ink border border-neutral-800 grid place-items-center">
               <span className="block w-3.5 h-0.5 bg-amber-500 shadow-[0_4px_0_#f59e0b,0_-4px_0_#f59e0b]" />
             </span>
@@ -165,15 +173,15 @@ export default function Frame({
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && search.trim()) {
-                  router.push(`/app/projects?q=${encodeURIComponent(search.trim())}`);
+                  router.push(`${isFree ? "/app/clients" : "/app/projects"}?q=${encodeURIComponent(search.trim())}`);
                 }
               }}
-              placeholder="Search jobs or clients… (Enter)"
+              placeholder={isFree ? "Search contacts… (Enter)" : "Search jobs or clients… (Enter)"}
               className="w-full pl-9 pr-3 py-2.5 bg-[#0f0f0f] border border-line rounded-lg text-[13px] outline-none focus:border-amber-500"
             />
           </div>
           <div className="flex items-center gap-2">
-            {canWrite && (
+            {canWrite && !isFree && (
               <Link href="/app/projects" className="btn">
                 <Plus className="w-4 h-4" /> New Job
               </Link>
@@ -183,7 +191,19 @@ export default function Frame({
 
         {/* Content */}
         <main className="flex-1 overflow-y-auto">
-          <div className="p-5 lg:p-8 max-w-[1500px] mx-auto w-full">{children}</div>
+          <div className="p-5 lg:p-8 max-w-[1500px] mx-auto w-full">
+            {lockedPath ? (
+              <div className="card p-10 text-center max-w-lg mx-auto mt-10">
+                <Lock className="w-6 h-6 mx-auto mb-3 text-amber-500" />
+                <h1 className="text-xl font-bold mb-2">Not part of the Free plan</h1>
+                <p className="text-neutral-400 text-[14px] mb-6">
+                  Free covers your contacts, inquiries and callbacks. Estimate tracking, jobs and
+                  production tools come with a paid plan.
+                </p>
+                <Link href="/app/followups" className="btn btn-primary">Back to Follow-ups</Link>
+              </div>
+            ) : children}
+          </div>
         </main>
 
         {/* Footer */}

@@ -45,7 +45,7 @@ export function agingByStage(
     return {
       stage,
       count: inStage.length,
-      value: inStage.reduce((s, p) => s + p.contractTotal, 0),
+      value: inStage.filter((p) => p.salesStatus !== "lost").reduce((s, p) => s + (p.contractTotal ?? 0), 0),
       avgDays: ages.length ? Math.round(ages.reduce((s, a) => s + a, 0) / ages.length) : 0,
       maxDays: ages.length ? Math.max(...ages) : 0,
     };

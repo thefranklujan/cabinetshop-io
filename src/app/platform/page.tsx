@@ -45,8 +45,8 @@ export default async function PlatformDashboard() {
       {/* Revenue Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" style={{ marginBottom: "12px" }}>
         <KPI label="Total Shops" value={s.total_shops} sub={`+${s.shops_this_month} this month`} icon={Building2} accent />
-        <KPI label="MRR" value={fmtMoney(s.mrr)} sub={`${fmtMoney(arr)} ARR`} icon={DollarSign} accent />
-        <KPI label="Paying Shops" value={s.paying_shops} sub={`${s.total_shops - s.paying_shops} on free tier`} icon={TrendingUp} />
+        <KPI label="MRR" value={s.mrr == null ? "Unmeasured" : fmtMoney(s.mrr)} sub={s.mrr == null ? "No subscription receipts recorded yet" : `${fmtMoney(arr)} ARR`} icon={DollarSign} accent />
+        <KPI label="Paying Shops" value={s.paying_shops} sub={`${s.total_shops - s.paying_shops} on Free or pilot`} icon={TrendingUp} />
         <KPI label="Total Users" value={s.total_users} sub={`+${s.users_this_week} this week`} icon={Users} />
       </div>
 
