@@ -16,9 +16,9 @@ type FeedbackItem = {
 };
 
 const KIND_COLORS: Record<string, string> = {
-  bug: "text-red-400",
-  idea: "text-amber-500",
-  question: "text-blue-400",
+  bug: "text-danger",
+  idea: "text-accent-deep",
+  question: "text-info",
 };
 
 const STATUSES = ["new", "seen", "fixed", "closed"] as const;
@@ -53,7 +53,7 @@ export default function FeedbackPage() {
     <>
       <div style={{ marginBottom: "28px" }}>
         <h1 className="text-[28px] font-extrabold tracking-tight">Feedback</h1>
-        <p className="text-neutral-500 text-[14px]" style={{ marginTop: "4px" }}>
+        <p className="text-muted text-[14px]" style={{ marginTop: "4px" }}>
           Bug reports and ideas filed from inside shop workspaces
         </p>
       </div>
@@ -64,7 +64,7 @@ export default function FeedbackPage() {
             key={f}
             onClick={() => setFilter(f)}
             className={`px-4 py-2 rounded-lg text-[12px] font-semibold capitalize transition ${
-              filter === f ? "bg-amber-500 text-ink" : "bg-[#141414] border border-line text-neutral-400 hover:text-white"
+              filter === f ? "bg-amber-500 text-ink" : "bg-surface border border-line text-body hover:text-ink"
             }`}
           >
             {f}
@@ -74,31 +74,31 @@ export default function FeedbackPage() {
 
       <div className="card" style={{ padding: "24px" }}>
         {loading ? (
-          <div className="text-neutral-600 text-[13px]">Loading…</div>
+          <div className="text-muted text-[13px]">Loading…</div>
         ) : visible.length === 0 ? (
-          <div className="text-center py-10 text-neutral-600 text-[13px]">
-            <MessageSquarePlus className="w-6 h-6 mx-auto mb-2 text-neutral-700" />
+          <div className="text-center py-10 text-muted text-[13px]">
+            <MessageSquarePlus className="w-6 h-6 mx-auto mb-2 text-muted" />
             No {filter === "all" ? "" : `${filter} `}reports. Shops file these via "Report an issue" in the app footer.
           </div>
         ) : (
           <div className="space-y-4">
             {visible.map((i) => (
-              <div key={i.id} className="border-b border-neutral-900 last:border-0 pb-4 last:pb-0">
+              <div key={i.id} className="border-b border-line last:border-0 pb-4 last:pb-0">
                 <div className="flex items-center gap-3 flex-wrap mb-1.5">
                   <span className={`text-[11px] font-bold uppercase ${KIND_COLORS[i.kind]}`}>{i.kind}</span>
-                  <span className="text-[12px] text-neutral-400">{i.workspace_name || "Unknown shop"}</span>
-                  <span className="text-[12px] text-neutral-600">{i.email}</span>
-                  <span className="text-[11px] text-neutral-600 font-mono">{i.page}</span>
-                  <span className="text-[11px] text-neutral-600 ml-auto">{i.created_at?.slice(0, 16).replace("T", " ")}</span>
+                  <span className="text-[12px] text-body">{i.workspace_name || "Unknown shop"}</span>
+                  <span className="text-[12px] text-muted">{i.email}</span>
+                  <span className="text-[11px] text-muted font-mono">{i.page}</span>
+                  <span className="text-[11px] text-muted ml-auto">{i.created_at?.slice(0, 16).replace("T", " ")}</span>
                   <select
                     value={i.status}
                     onChange={(e) => setStatus(i.id, e.target.value)}
-                    className="bg-[#0f0f0f] border border-line rounded-lg px-2 py-1 text-[12px] text-white outline-none focus:border-amber-500 capitalize"
+                    className="bg-surface border border-line rounded-lg px-2 py-1 text-[12px] text-ink outline-none focus:border-accent-deep capitalize"
                   >
                     {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
-                <div className="text-[13px] text-white whitespace-pre-wrap">{i.message}</div>
+                <div className="text-[13px] text-ink whitespace-pre-wrap">{i.message}</div>
               </div>
             ))}
           </div>

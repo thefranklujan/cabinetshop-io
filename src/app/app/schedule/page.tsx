@@ -5,11 +5,11 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 const TYPE_COLOR: Record<string, string> = {
-  Measure: "bg-blue-500/15 text-blue-400 border-blue-500/30",
-  Delivery: "bg-purple-500/15 text-purple-400 border-purple-500/30",
-  Install: "bg-amber-500/15 text-amber-500 border-amber-500/30",
-  "Site Visit": "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-  "Punch List": "bg-red-500/15 text-red-400 border-red-500/30",
+  Measure: "bg-info/15 text-info border-info/30",
+  Delivery: "bg-external/15 text-external border-external/30",
+  Install: "bg-amber-500/15 text-accent-deep border-amber-500/30",
+  "Site Visit": "bg-ok/15 text-ok border-ok/30",
+  "Punch List": "bg-danger/15 text-danger border-danger/30",
 };
 
 export default function SchedulePage() {
@@ -40,9 +40,9 @@ export default function SchedulePage() {
       />
 
       <div className="card p-4 mb-5">
-        <div className="grid grid-cols-7 gap-px bg-neutral-900 rounded-lg overflow-hidden">
+        <div className="grid grid-cols-7 gap-px bg-line rounded-lg overflow-hidden">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-            <div key={d} className="bg-[#0d0d0d] py-2 text-center text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+            <div key={d} className="bg-surface-2 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-muted">
               {d}
             </div>
           ))}
@@ -50,8 +50,8 @@ export default function SchedulePage() {
             const events = eventsForDay(d);
             const isToday = d.toDateString() === new Date().toDateString();
             return (
-              <div key={d.toISOString()} className={`bg-[#0a0a0a] min-h-[100px] p-2 ${isToday ? "ring-1 ring-amber-500 ring-inset" : ""}`}>
-                <div className={`text-[11px] font-bold mb-1 ${isToday ? "text-amber-500" : "text-neutral-500"}`}>
+              <div key={d.toISOString()} className={`bg-surface min-h-[100px] p-2 ${isToday ? "ring-1 ring-accent-deep ring-inset" : ""}`}>
+                <div className={`text-[11px] font-bold mb-1 ${isToday ? "text-accent-deep" : "text-muted"}`}>
                   {d.getDate()}
                 </div>
                 <div className="space-y-1">
@@ -80,7 +80,7 @@ export default function SchedulePage() {
           <tbody>
             {schedule.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-center py-12 text-neutral-500 text-[13px]">
+                <td colSpan={5} className="text-center py-12 text-muted text-[13px]">
                   Nothing scheduled yet. Measures, deliveries, installs, and site visits land here.
                 </td>
               </tr>
@@ -89,11 +89,11 @@ export default function SchedulePage() {
               const proj = projects.find((p) => p.id === e.projectId);
               return (
                 <tr key={e.id}>
-                  <td className="font-bold text-white">{e.date}</td>
+                  <td className="font-bold text-ink">{e.date}</td>
                   <td><span className={`chip ${TYPE_COLOR[e.type]}`}>{e.type}</span></td>
                   <td>{proj?.name || "—"}</td>
-                  <td className="text-neutral-500">{e.notes || "—"}</td>
-                  <td>{canManage && <button className="text-neutral-700 hover:text-red-400" onClick={() => deleteScheduleEvent(e.id)}><Trash2 className="w-4 h-4" /></button>}</td>
+                  <td className="text-muted">{e.notes || "—"}</td>
+                  <td>{canManage && <button className="text-muted hover:text-danger" onClick={() => deleteScheduleEvent(e.id)}><Trash2 className="w-4 h-4" /></button>}</td>
                 </tr>
               );
             })}
@@ -102,7 +102,7 @@ export default function SchedulePage() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
           <div className="card max-w-lg w-full p-7" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold mb-5">New Schedule Event</h2>
             <div className="space-y-3">

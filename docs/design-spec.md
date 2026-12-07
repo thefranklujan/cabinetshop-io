@@ -5,7 +5,9 @@ No visual decision ships that is not covered here; deviations need Frank's expli
 sign off. Prepared per `docs/patterns/design-workflow.md` (DBQ structure) and the
 redesign scope in `docs/CODEX_PACKET_2026_07_13.md`.
 
-**Approved decisions (§10):**
+**December 6, 2026 brand update.** Frank requested a default light theme across CabinetShop.io. Use warm paper backgrounds, white cards, dark ink text and the original amber action fill. Accent text and status colors use deeper shades for contrast. The current values live in `tailwind.config.ts`. The logo pairs an amber cabinet mark with the CabinetShop.io wordmark. Barlow Semi Condensed is the display face, Instrument Sans is the body face, and IBM Plex Mono is the data face. These choices supersede the July palette, logo and type selections.
+
+**July decisions (§10):**
 1. Typeface pair: **Archivo** (display) + **IBM Plex Sans** (body) + **IBM Plex Mono** (data).
 2. Mobile bottom navigation: **yes**, four items (Dashboard, Board, Tasks, Constraints).
 3. Job/readiness panel: **right-side drawer** on desktop, **full-screen sheet** on mobile.

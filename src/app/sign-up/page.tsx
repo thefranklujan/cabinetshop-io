@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Brand from "@/components/Brand";
 import { createClient } from "@/lib/supabase/client";
 
 export default function SignUp() {
@@ -35,17 +36,14 @@ export default function SignUp() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-6 bg-ink">
+    <main className="min-h-screen flex items-center justify-center px-6 bg-paper">
       <div className="w-full max-w-md">
-        <Link href="/" className="flex items-center gap-2.5 font-extrabold text-[18px] mb-10 justify-center">
-          <span className="w-8 h-8 rounded-md bg-ink border border-neutral-800 grid place-items-center">
-            <span className="block w-3.5 h-0.5 bg-amber-500 shadow-[0_4px_0_#f59e0b,0_-4px_0_#f59e0b]" />
-          </span>
-          CabinetShop<span className="text-amber-500">.io</span>
+        <Link href="/" className="flex items-center mb-10 justify-center">
+          <Brand />
         </Link>
         <div className="card p-8">
           <h1 className="text-2xl font-extrabold mb-1">Start your shop</h1>
-          <p className="text-neutral-500 text-[13px] mb-6">Free forever to start. No credit card.</p>
+          <p className="text-muted text-[13px] mb-6">Free forever to start. No credit card.</p>
           <form onSubmit={submit} className="space-y-4">
             <div>
               <div className="label">Shop Name</div>
@@ -59,14 +57,14 @@ export default function SignUp() {
               <div className="label">Password</div>
               <input type="password" required minLength={6} className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
-            {err && <div className="text-red-400 text-[12px]">{err}</div>}
+            {err && <div className="text-danger text-[12px]">{err}</div>}
             <button type="submit" className="btn btn-primary w-full justify-center" disabled={loading}>
               {loading ? "Creating shop…" : "Create Shop →"}
             </button>
           </form>
-          <div className="mt-6 text-center text-[12px] text-neutral-500">
+          <div className="mt-6 text-center text-[12px] text-muted">
             Already have an account?{" "}
-            <Link href="/sign-in" className="text-amber-500 font-semibold">
+            <Link href="/sign-in" className="text-accent-deep font-semibold">
               Sign in
             </Link>
           </div>

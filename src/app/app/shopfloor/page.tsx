@@ -35,10 +35,10 @@ export default function ShopFloorPage() {
 
       <div className="card p-5 mb-5">
         <h2 className="text-[14px] font-bold mb-3 flex items-center gap-2">
-          <Clock className="w-4 h-4 text-amber-500" /> Currently Clocked In
+          <Clock className="w-4 h-4 text-accent-deep" /> Currently Clocked In
         </h2>
         {active.length === 0 ? (
-          <div className="text-neutral-600 text-[13px]">No one clocked in right now.</div>
+          <div className="text-muted text-[13px]">No one clocked in right now.</div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
             {active.map((t) => {
@@ -47,10 +47,10 @@ export default function ShopFloorPage() {
                 <div key={t.id} className="bg-amber-500/5 border border-amber-500/30 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                    <div className="font-bold text-white">{t.workerName}</div>
+                    <div className="font-bold text-ink">{t.workerName}</div>
                   </div>
-                  <div className="text-[12px] text-neutral-400">{proj?.name || "—"}</div>
-                  <div className="text-[11px] text-neutral-600 mb-3">{t.stage} · since {new Date(t.startedAt).toLocaleTimeString()}</div>
+                  <div className="text-[12px] text-body">{proj?.name || "—"}</div>
+                  <div className="text-[11px] text-muted mb-3">{t.stage} · since {new Date(t.startedAt).toLocaleTimeString()}</div>
                   <button className="btn w-full justify-center" onClick={() => stop(t.id)}>
                     <Square className="w-3 h-3" /> Clock Out
                   </button>
@@ -71,12 +71,12 @@ export default function ShopFloorPage() {
               const proj = projects.find((p) => p.id === t.projectId);
               return (
                 <tr key={t.id}>
-                  <td className="font-semibold text-white">{t.workerName}</td>
+                  <td className="font-semibold text-ink">{t.workerName}</td>
                   <td>{proj?.name || "—"}</td>
                   <td><span className="chip chip-accent">{t.stage}</span></td>
                   <td className="text-[12px]">{new Date(t.startedAt).toLocaleString()}</td>
-                  <td className="text-[12px]">{t.endedAt ? new Date(t.endedAt).toLocaleString() : <span className="text-amber-500 font-bold">In progress</span>}</td>
-                  <td className="font-bold text-white">{t.hours ? `${t.hours}h` : "—"}</td>
+                  <td className="text-[12px]">{t.endedAt ? new Date(t.endedAt).toLocaleString() : <span className="text-accent-deep font-bold">In progress</span>}</td>
+                  <td className="font-bold text-ink">{t.hours ? `${t.hours}h` : "—"}</td>
                 </tr>
               );
             })}

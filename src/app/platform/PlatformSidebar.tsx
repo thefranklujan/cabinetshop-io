@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Brand from "@/components/Brand";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Building2, Database, Inbox, Activity, MessageSquarePlus, LogOut,
@@ -29,13 +30,10 @@ export default function PlatformSidebar({ userEmail }: { userEmail: string }) {
   };
 
   return (
-    <aside className="hidden lg:flex w-[240px] bg-[#0b0b0b] border-r border-line flex-col">
+    <aside className="hidden lg:flex w-[240px] bg-surface border-r border-line flex-col">
       <div style={{ padding: "24px 24px 20px" }}>
-        <Link href="/platform" className="flex items-center gap-2.5 font-extrabold text-[16px]">
-          <span className="w-7 h-7 rounded-md bg-ink border border-neutral-800 grid place-items-center">
-            <span className="block w-3 h-0.5 bg-amber-500 shadow-[0_3px_0_#f59e0b,0_-3px_0_#f59e0b]" />
-          </span>
-          CabinetShop<span className="text-amber-500">.io</span>
+        <Link href="/platform" className="flex items-center">
+          <Brand />
         </Link>
       </div>
 
@@ -52,8 +50,8 @@ export default function PlatformSidebar({ userEmail }: { userEmail: string }) {
                 href={item.href}
                 className={`flex items-center gap-3 rounded-lg text-[13.5px] font-medium transition ${
                   isActive
-                    ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
-                    : "text-neutral-400 hover:text-white hover:bg-neutral-900 border border-transparent"
+                    ? "bg-amber-500/10 text-accent-deep border border-amber-500/20"
+                    : "text-body hover:text-ink hover:bg-surface-2 border border-transparent"
                 }`}
                 style={{ padding: "10px 14px" }}
               >
@@ -65,16 +63,16 @@ export default function PlatformSidebar({ userEmail }: { userEmail: string }) {
         </div>
       </nav>
 
-      <div style={{ padding: "16px", borderTop: "1px solid #1e1e1e" }}>
+      <div className="p-4 border-t border-line">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-500/40 grid place-items-center text-amber-500 font-bold text-sm">
+          <div className="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-500/40 grid place-items-center text-accent-deep font-bold text-sm">
             {initials}
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-[13px] font-semibold truncate">{userEmail}</div>
-            <div className="text-[11px] text-neutral-500">Platform Admin</div>
+            <div className="text-[11px] text-muted">Platform Admin</div>
           </div>
-          <button onClick={signOut} title="Sign out" className="text-neutral-600 hover:text-amber-500">
+          <button onClick={signOut} title="Sign out" className="text-muted hover:text-accent-deep">
             <LogOut className="w-4 h-4" />
           </button>
         </div>

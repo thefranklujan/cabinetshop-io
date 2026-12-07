@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Brand from "@/components/Brand";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
@@ -76,19 +77,16 @@ export default function Frame({
   };
 
   return (
-    <div className="min-h-screen bg-ink text-paper flex">
+    <div className="min-h-screen bg-paper text-ink flex">
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-[260px] bg-[#0b0b0b] border-r border-line flex flex-col transition-transform ${
+        className={`fixed lg:static inset-y-0 left-0 z-40 w-[260px] bg-surface border-r border-line flex flex-col transition-transform ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div className="px-6 py-6 border-b border-line">
-          <Link href="/app/dashboard" className="flex items-center gap-2.5 font-extrabold text-[17px]">
-            <span className="w-8 h-8 rounded-md bg-ink border border-neutral-800 grid place-items-center">
-              <span className="block w-3.5 h-0.5 bg-amber-500 shadow-[0_4px_0_#f59e0b,0_-4px_0_#f59e0b]" />
-            </span>
-            CabinetShop<span className="text-amber-500">.io</span>
+          <Link href="/app/dashboard" className="flex items-center">
+            <Brand />
           </Link>
         </div>
 
@@ -98,7 +96,7 @@ export default function Frame({
             <select
               value={activeWorkspaceId}
               onChange={(e) => switchWorkspace(e.target.value)}
-              className="w-full bg-[#0f0f0f] border border-line rounded-lg px-3 py-2 text-[13px] text-white outline-none focus:border-amber-500"
+              className="w-full bg-surface-2 border border-line rounded-lg px-3 py-2 text-[13px] text-ink outline-none focus:border-accent-deep"
             >
               {workspaces.map((w) => (
                 <option key={w.id} value={w.id}>{w.name}</option>
@@ -118,8 +116,8 @@ export default function Frame({
                 onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-medium transition ${
                   active
-                    ? "bg-amber-500/10 text-amber-500 border border-amber-500/20"
-                    : "text-neutral-400 hover:text-white hover:bg-neutral-900 border border-transparent"
+                    ? "bg-amber-500/10 text-accent-deep border border-amber-500/20"
+                    : "text-body hover:text-ink hover:bg-surface-2 border border-transparent"
                 }`}
               >
                 <Icon className="w-[17px] h-[17px]" />
@@ -131,16 +129,16 @@ export default function Frame({
 
         <div className="p-4 border-t border-line">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-500/40 grid place-items-center text-amber-500 font-bold text-sm">
+            <div className="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-500/40 grid place-items-center text-accent-deep font-bold text-sm">
               {initials}
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-[13px] font-semibold truncate">{userEmail || "Owner"}</div>
-              <div className="text-[11px] text-neutral-500 truncate">
-                {workspaceName} · <span className="capitalize text-neutral-400">{role}</span>
+              <div className="text-[11px] text-muted truncate">
+                {workspaceName} · <span className="capitalize text-body">{role}</span>
               </div>
             </div>
-            <button onClick={signOut} title="Sign out" className="text-neutral-600 hover:text-amber-500">
+            <button onClick={signOut} title="Sign out" className="text-muted hover:text-accent-deep">
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -148,18 +146,18 @@ export default function Frame({
       </aside>
 
       {mobileOpen && (
-        <div className="fixed inset-0 bg-black/60 z-30 lg:hidden" onClick={() => setMobileOpen(false)} />
+        <div className="fixed inset-0 bg-ink/40 z-30 lg:hidden" onClick={() => setMobileOpen(false)} />
       )}
 
       {/* Main column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Header */}
-        <header className="h-[68px] border-b border-line bg-[#0b0b0b]/80 backdrop-blur sticky top-0 z-20 flex items-center px-5 lg:px-8 gap-4">
-          <button className="lg:hidden text-neutral-400" onClick={() => setMobileOpen(true)}>
+        <header className="h-[68px] border-b border-line bg-surface sticky top-0 z-20 flex items-center px-5 lg:px-8 gap-4">
+          <button className="lg:hidden text-body" onClick={() => setMobileOpen(true)}>
             <Menu className="w-5 h-5" />
           </button>
           <div className="flex-1 max-w-md relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -169,7 +167,7 @@ export default function Frame({
                 }
               }}
               placeholder="Search jobs or clients… (Enter)"
-              className="w-full pl-9 pr-3 py-2.5 bg-[#0f0f0f] border border-line rounded-lg text-[13px] outline-none focus:border-amber-500"
+              className="w-full pl-9 pr-3 py-2.5 bg-surface-2 placeholder:text-muted border border-line rounded-lg text-[13px] outline-none focus:border-accent-deep"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -187,7 +185,7 @@ export default function Frame({
         </main>
 
         {/* Footer */}
-        <footer className="border-t border-line px-8 py-4 text-[12px] text-neutral-600 flex justify-between flex-wrap gap-2">
+        <footer className="border-t border-line px-8 py-4 text-[12px] text-muted flex justify-between flex-wrap gap-2">
           <div>© 2026 Crafted &amp; Company · CabinetShop.io v1.0</div>
           <FeedbackButton workspaceId={activeWorkspaceId} workspaceName={workspaceName} userEmail={userEmail} />
         </footer>
@@ -201,7 +199,7 @@ export function PageHeader({ title, sub, action }: { title: string; sub?: string
     <div className="flex items-end justify-between mb-7 flex-wrap gap-4">
       <div>
         <h1 className="text-[28px] font-extrabold tracking-tight">{title}</h1>
-        {sub && <p className="text-neutral-500 text-[14px] mt-1">{sub}</p>}
+        {sub && <p className="text-muted text-[14px] mt-1">{sub}</p>}
       </div>
       {action}
     </div>

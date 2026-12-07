@@ -97,7 +97,7 @@ export default function TasksPage() {
               key={v}
               onClick={() => setView(v)}
               className={`px-4 py-2 text-[13px] font-semibold transition ${
-                view === v ? "bg-amber-500/10 text-amber-500" : "text-neutral-400 hover:text-white"
+                view === v ? "bg-amber-500/10 text-accent-deep" : "text-body hover:text-ink"
               }`}
             >
               {label}
@@ -111,7 +111,7 @@ export default function TasksPage() {
             <option key={p.id} value={p.id}>{p.name}</option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-[13px] text-neutral-400 cursor-pointer">
+        <label className="flex items-center gap-2 text-[13px] text-body cursor-pointer">
           <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
           Show done
         </label>
@@ -139,35 +139,35 @@ export default function TasksPage() {
               const p = projectOf(t.projectId);
               const overdue = active(t) && !!t.dueDate && t.dueDate < todayStr;
               return (
-                <tr key={t.id} className={t.status === "done" || t.status === "canceled" ? "opacity-50" : ""}>
+                <tr key={t.id} className={t.status === "done" || t.status === "canceled" ? "bg-surface-2" : ""}>
                   <td>
                     <button
                       disabled={!canWrite}
                       onClick={() => updateTask(t.id, { status: t.status === "done" ? "open" : "done" })}
-                      className={t.status === "done" ? "text-emerald-400" : "text-neutral-500 hover:text-emerald-300"}
+                      className={t.status === "done" ? "text-ok" : "text-muted hover:text-ok"}
                       title={t.status === "done" ? "Reopen" : "Mark done"}
                     >
                       {t.status === "done" ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
                     </button>
                   </td>
-                  <td className="font-semibold text-white">
+                  <td className="font-semibold text-ink">
                     <span className="flex items-center gap-2">
-                      {t.isBlocker && <ShieldAlert className="w-3.5 h-3.5 text-red-400 shrink-0" />}
+                      {t.isBlocker && <ShieldAlert className="w-3.5 h-3.5 text-danger shrink-0" />}
                       {t.title}
                     </span>
                   </td>
-                  <td>{p ? p.name : <span className="text-neutral-600">Shop</span>}</td>
-                  <td className="text-neutral-400">{emailOf(t.ownerUserId) || "—"}</td>
-                  <td className="capitalize text-neutral-500">{t.team || "—"}</td>
-                  <td className={overdue ? "text-red-400 font-semibold" : "text-neutral-500"}>{t.dueDate || "—"}</td>
+                  <td>{p ? p.name : <span className="text-muted">Shop</span>}</td>
+                  <td className="text-body">{emailOf(t.ownerUserId) || "—"}</td>
+                  <td className="capitalize text-muted">{t.team || "—"}</td>
+                  <td className={overdue ? "text-danger font-semibold" : "text-muted"}>{t.dueDate || "—"}</td>
                   <td><span className="chip">{t.priority}</span></td>
                   <td>
                     {t.waitingOn ? (
-                      <span className="chip text-orange-400 border-orange-500/30 whitespace-nowrap">
+                      <span className="chip text-external border-external/30 whitespace-nowrap">
                         {WAITING_ON_LABELS[t.waitingOn]}
                       </span>
                     ) : (
-                      <span className="text-neutral-700">—</span>
+                      <span className="text-muted">—</span>
                     )}
                   </td>
                   <td>
@@ -175,21 +175,21 @@ export default function TasksPage() {
                       <select
                         value={t.status}
                         onChange={(e) => updateTask(t.id, { status: e.target.value as TaskStatus })}
-                        className="bg-transparent border border-neutral-800 rounded px-2 py-1 text-[12px] text-amber-500 font-semibold"
+                        className="bg-transparent border border-line rounded px-2 py-1 text-[12px] text-accent-deep font-semibold"
                       >
                         {(Object.keys(STATUS_LABELS) as TaskStatus[]).map((s) => (
                           <option key={s} value={s}>{STATUS_LABELS[s]}</option>
                         ))}
                       </select>
                     ) : (
-                      <span className="text-[12px] text-neutral-400">{STATUS_LABELS[t.status]}</span>
+                      <span className="text-[12px] text-body">{STATUS_LABELS[t.status]}</span>
                     )}
                   </td>
                   <td>
                     {canManage && (
                       <button
                         onClick={() => { if (confirm(`Delete task "${t.title}"?`)) deleteTask(t.id); }}
-                        className="text-neutral-600 hover:text-red-400"
+                        className="text-muted hover:text-danger"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -200,7 +200,7 @@ export default function TasksPage() {
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={10} className="text-center py-10 text-neutral-600">
+                <td colSpan={10} className="text-center py-10 text-muted">
                   {tasks.length === 0
                     ? "No tasks yet. Tasks are the shop's daily to-do list — what must happen, by whom, to keep jobs flowing."
                     : "No tasks match this view."}
@@ -213,7 +213,7 @@ export default function TasksPage() {
 
       {/* New task modal */}
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
           <div className="card max-w-2xl w-full p-7" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold mb-5">New Task</h2>
             <div className="grid grid-cols-2 gap-4">
@@ -271,7 +271,7 @@ export default function TasksPage() {
                 </select>
               </div>
               <div className="col-span-2">
-                <label className="flex items-center gap-2 text-[13px] text-neutral-300 cursor-pointer">
+                <label className="flex items-center gap-2 text-[13px] text-body cursor-pointer">
                   <input type="checkbox" checked={form.isBlocker} onChange={(e) => setForm({ ...form, isBlocker: e.target.checked })} />
                   This task blocks its job (shows the job as Blocked until done)
                 </label>

@@ -11,11 +11,11 @@ import { useState } from "react";
 // client portal yet; the team reads it to the client or pastes it into email.
 
 const KIND_META: Record<MessageKind, { label: string; chip: string; clientVisible: boolean }> = {
-  internal_note: { label: "Internal note", chip: "text-neutral-400", clientVisible: false },
-  client_note: { label: "Client note", chip: "text-sky-400 border-sky-500/30", clientVisible: true },
-  approval_request: { label: "Approval requested", chip: "text-orange-400 border-orange-500/30", clientVisible: true },
-  client_response: { label: "Client response", chip: "text-emerald-400 border-emerald-500/30", clientVisible: true },
-  system: { label: "System", chip: "text-neutral-600", clientVisible: false },
+  internal_note: { label: "Internal note", chip: "text-body", clientVisible: false },
+  client_note: { label: "Client note", chip: "text-info border-info/30", clientVisible: true },
+  approval_request: { label: "Approval requested", chip: "text-external border-external/30", clientVisible: true },
+  client_response: { label: "Client response", chip: "text-ok border-ok/30", clientVisible: true },
+  system: { label: "System", chip: "text-muted", clientVisible: false },
 };
 
 const gateLabel = (key: unknown) => GATE_DEFS.find((d) => d.key === key)?.label ?? String(key ?? "");
@@ -76,7 +76,7 @@ export default function JobTimeline({ projectId }: { projectId: string }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-[12px] uppercase tracking-wider font-bold text-neutral-400 flex items-center gap-2">
+        <h3 className="text-[12px] uppercase tracking-wider font-bold text-body flex items-center gap-2">
           <MessageSquare className="w-3.5 h-3.5" /> Job timeline
         </h3>
         <div className="flex rounded-lg border border-line overflow-hidden">
@@ -85,7 +85,7 @@ export default function JobTimeline({ projectId }: { projectId: string }) {
               key={v}
               onClick={() => setFilter(v)}
               className={`px-3 py-1.5 text-[11px] font-semibold transition ${
-                filter === v ? "bg-amber-500/10 text-amber-500" : "text-neutral-500 hover:text-white"
+                filter === v ? "bg-amber-500/10 text-accent-deep" : "text-muted hover:text-ink"
               }`}
             >
               {label}
@@ -95,12 +95,12 @@ export default function JobTimeline({ projectId }: { projectId: string }) {
       </div>
 
       {canWrite && (
-        <div className="mb-4 rounded-lg border border-neutral-900 bg-[#0f0f0f] p-3">
+        <div className="mb-4 rounded-lg border border-line bg-surface-2 p-3">
           <div className="flex gap-2 mb-2">
             <select
               value={kind}
               onChange={(e) => setKind(e.target.value as any)}
-              className="bg-ink border border-line rounded-lg px-2 py-1.5 text-[12px] text-neutral-300 outline-none focus:border-amber-500"
+              className="bg-surface border border-line rounded-lg px-2 py-1.5 text-[12px] text-body outline-none focus:border-accent-deep"
             >
               <option value="internal_note">Internal note</option>
               <option value="client_note">Client note (official record)</option>
@@ -128,13 +128,13 @@ export default function JobTimeline({ projectId }: { projectId: string }) {
 
       <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
         {entries.map((e) => (
-          <div key={e.id} className="flex gap-3 items-start py-2 border-b border-neutral-900 last:border-0">
+          <div key={e.id} className="flex gap-3 items-start py-2 border-b border-line last:border-0">
             <span className={`chip shrink-0 whitespace-nowrap ${KIND_META[e.kind].chip}`}>
               {KIND_META[e.kind].label}
             </span>
             <div className="min-w-0 flex-1">
-              <div className={`text-[13px] ${e.kind === "system" ? "text-neutral-500" : "text-white"}`}>{e.body}</div>
-              <div className="text-[11px] text-neutral-600 mt-0.5">
+              <div className={`text-[13px] ${e.kind === "system" ? "text-muted" : "text-ink"}`}>{e.body}</div>
+              <div className="text-[11px] text-muted mt-0.5">
                 {e.createdAt.slice(0, 16).replace("T", " ")}
                 {emailOf(e.authorUserId) ? ` · ${emailOf(e.authorUserId)}` : ""}
               </div>
@@ -142,7 +142,7 @@ export default function JobTimeline({ projectId }: { projectId: string }) {
           </div>
         ))}
         {entries.length === 0 && (
-          <div className="text-[12px] text-neutral-600 py-3">
+          <div className="text-[12px] text-muted py-3">
             Nothing on the record yet. Approvals, notes, and stage moves will show up here.
           </div>
         )}

@@ -25,7 +25,7 @@ export default async function PlatformDashboard() {
     return (
       <div className="card" style={{ padding: "32px" }}>
         <h1 className="text-xl font-bold" style={{ marginBottom: "8px" }}>Platform Stats Error</h1>
-        <pre className="text-red-400 text-[12px]">{error.message}</pre>
+        <pre className="text-danger text-[12px]">{error.message}</pre>
       </div>
     );
   }
@@ -37,7 +37,7 @@ export default async function PlatformDashboard() {
     <>
       <div style={{ marginBottom: "32px" }}>
         <h1 className="text-[32px] font-extrabold tracking-tight">SaaS Owner Dashboard</h1>
-        <p className="text-neutral-500 text-[14px]" style={{ marginTop: "4px" }}>
+        <p className="text-muted text-[14px]" style={{ marginTop: "4px" }}>
           Operational view of CabinetShop.io. Live numbers from production Supabase.
         </p>
       </div>
@@ -71,12 +71,12 @@ export default async function PlatformDashboard() {
         <div className="card lg:col-span-2" style={{ padding: "24px" }}>
           <div className="flex items-center justify-between" style={{ marginBottom: "20px" }}>
             <h2 className="text-[15px] font-bold">Recent Signups</h2>
-            <Link href="/platform/shops" className="text-[12px] text-amber-500 font-semibold">
+            <Link href="/platform/shops" className="text-[12px] text-accent-deep font-semibold">
               All shops
             </Link>
           </div>
           {(!s.recent_shops || s.recent_shops.length === 0) ? (
-            <div className="text-neutral-600 text-[13px]">No shops yet.</div>
+            <div className="text-muted text-[13px]">No shops yet.</div>
           ) : (
             <table>
               <thead>
@@ -92,19 +92,19 @@ export default async function PlatformDashboard() {
               <tbody>
                 {s.recent_shops.map((w: any) => (
                   <tr key={w.id}>
-                    <td className="font-semibold text-white">{w.name}</td>
-                    <td className="text-[12px] text-neutral-400">{w.owner_email}</td>
+                    <td className="font-semibold text-ink">{w.name}</td>
+                    <td className="text-[12px] text-body">{w.owner_email}</td>
                     <td>
                       <span className={`chip ${w.plan === "starter" ? "" : "chip-accent"}`}>{w.plan}</span>
                     </td>
-                    <td className="font-bold text-white">{w.members}</td>
+                    <td className="font-bold text-ink">{w.members}</td>
                     <td className="text-[12px]">
-                      <span className="text-amber-500 font-bold">{w.projects}</span>
-                      <span className="text-neutral-600"> jobs </span>
-                      <span className="text-amber-500 font-bold">{w.clients}</span>
-                      <span className="text-neutral-600"> clients</span>
+                      <span className="text-accent-deep font-bold">{w.projects}</span>
+                      <span className="text-muted"> jobs </span>
+                      <span className="text-accent-deep font-bold">{w.clients}</span>
+                      <span className="text-muted"> clients</span>
                     </td>
-                    <td className="text-[12px] text-neutral-500">{w.created_at?.slice(0, 10)}</td>
+                    <td className="text-[12px] text-muted">{w.created_at?.slice(0, 10)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -131,25 +131,25 @@ export default async function PlatformDashboard() {
           </div>
 
           {/* Stuck Shops */}
-          <div className="card" style={{ padding: "24px", borderColor: "rgba(127,29,29,.4)" }}>
+          <div className="card border-danger/40" style={{ padding: "24px" }}>
             <div className="flex items-center justify-between" style={{ marginBottom: "20px" }}>
               <h2 className="text-[15px] font-bold flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-red-400" /> Needs Help
+                <AlertTriangle className="w-4 h-4 text-danger" /> Needs Help
               </h2>
-              <span className="chip" style={{ background: "rgba(239,68,68,.1)", borderColor: "rgba(239,68,68,.3)", color: "#f87171" }}>
+              <span className="chip bg-danger/10 border-danger/30 text-danger">
                 {s.stuck_shops?.length || 0}
               </span>
             </div>
-            <p className="text-[11px] text-neutral-600" style={{ marginBottom: "16px" }}>3+ days old, 0 jobs and 0 clients.</p>
+            <p className="text-[11px] text-muted" style={{ marginBottom: "16px" }}>3+ days old, 0 jobs and 0 clients.</p>
             {(!s.stuck_shops || s.stuck_shops.length === 0) ? (
-              <div className="text-emerald-400 text-[13px]">All shops are active</div>
+              <div className="text-ok text-[13px]">All shops are active</div>
             ) : (
               <div className="space-y-3">
                 {s.stuck_shops.map((w: any) => (
-                  <div key={w.id} style={{ borderBottom: "1px solid #1a1a1a", paddingBottom: "12px" }}>
-                    <div className="text-[13px] font-bold text-white">{w.name}</div>
-                    <div className="text-[11px] text-neutral-500">{w.owner_email}</div>
-                    <div className="text-[11px] text-red-400" style={{ marginTop: "4px" }}>
+                  <div key={w.id} className="border-b border-line pb-3">
+                    <div className="text-[13px] font-bold text-ink">{w.name}</div>
+                    <div className="text-[11px] text-muted">{w.owner_email}</div>
+                    <div className="text-[11px] text-danger" style={{ marginTop: "4px" }}>
                       Since {w.created_at?.slice(0, 10)}
                     </div>
                   </div>
@@ -162,18 +162,18 @@ export default async function PlatformDashboard() {
           <div className="card" style={{ padding: "24px" }}>
             <div className="flex items-center justify-between" style={{ marginBottom: "20px" }}>
               <h2 className="text-[15px] font-bold">Recent Prospects</h2>
-              <Link href="/platform/database" className="text-[12px] text-amber-500 font-semibold">
+              <Link href="/platform/database" className="text-[12px] text-accent-deep font-semibold">
                 Database
               </Link>
             </div>
             {(!s.recent_prospects || s.recent_prospects.length === 0) ? (
-              <div className="text-neutral-600 text-[13px]">No prospects yet. Start building your database.</div>
+              <div className="text-muted text-[13px]">No prospects yet. Start building your database.</div>
             ) : (
               <div className="space-y-3">
                 {s.recent_prospects.map((p: any) => (
-                  <div key={p.id} style={{ borderBottom: "1px solid #1a1a1a", paddingBottom: "12px" }}>
-                    <div className="text-[13px] font-bold text-white">{p.name}</div>
-                    <div className="text-[11px] text-neutral-500">
+                  <div key={p.id} className="border-b border-line pb-3">
+                    <div className="text-[13px] font-bold text-ink">{p.name}</div>
+                    <div className="text-[11px] text-muted">
                       {p.city}{p.state ? `, ${p.state}` : ""} {p.owner_name ? `(${p.owner_name})` : ""}
                     </div>
                     <span className="chip" style={{ marginTop: "4px" }}>{p.status}</span>
@@ -196,11 +196,11 @@ function KPI({
   return (
     <div className={`card ${accent ? "border-amber-500/40 bg-amber-500/5" : ""}`} style={{ padding: "20px" }}>
       <div className="flex items-center justify-between" style={{ marginBottom: "12px" }}>
-        <span className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">{label}</span>
-        <Icon className={`w-4 h-4 ${accent ? "text-amber-500" : "text-neutral-600"}`} />
+        <span className="text-[11px] uppercase tracking-wider text-muted font-semibold">{label}</span>
+        <Icon className={`w-4 h-4 ${accent ? "text-accent-deep" : "text-muted"}`} />
       </div>
       <div className="text-2xl font-extrabold tracking-tight">{value}</div>
-      {sub && <div className="text-[11px] text-neutral-500" style={{ marginTop: "4px" }}>{sub}</div>}
+      {sub && <div className="text-[11px] text-muted" style={{ marginTop: "4px" }}>{sub}</div>}
     </div>
   );
 }

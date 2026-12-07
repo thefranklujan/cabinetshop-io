@@ -22,7 +22,7 @@ function StockCell({ value, disabled, onCommit }: { value: number; disabled: boo
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-      className="bg-transparent border border-neutral-800 rounded px-2 py-1 w-20 text-[13px] disabled:opacity-60"
+      className="bg-transparent border border-line rounded px-2 py-1 w-20 text-[13px] disabled:opacity-60"
     />
   );
 }
@@ -53,7 +53,7 @@ export default function MaterialsPage() {
             key={c}
             onClick={() => setFilter(c)}
             className={`px-4 py-2 rounded-lg text-[12px] font-semibold transition ${
-              filter === c ? "bg-amber-500 text-ink" : "bg-[#141414] border border-line text-neutral-400 hover:text-white"
+              filter === c ? "bg-amber-500 text-ink" : "bg-surface border border-line text-body hover:text-ink"
             }`}
           >
             {c}
@@ -80,8 +80,8 @@ export default function MaterialsPage() {
           <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={10} className="text-center py-12 text-neutral-500 text-[13px]">
-                  <Package className="w-6 h-6 mx-auto mb-2 text-neutral-700" />
+                <td colSpan={10} className="text-center py-12 text-muted text-[13px]">
+                  <Package className="w-6 h-6 mx-auto mb-2 text-muted" />
                   No materials yet. Add the sheet goods, hardwood, and hardware you keep on hand
                   {canWrite ? " with New Material above." : "."}
                 </td>
@@ -91,21 +91,21 @@ export default function MaterialsPage() {
               const low = m.inStock <= m.reorderAt;
               return (
                 <tr key={m.id}>
-                  <td className="font-mono text-[12px] text-amber-500">{m.sku}</td>
-                  <td className="font-semibold text-white">{m.name}</td>
+                  <td className="font-mono text-[12px] text-accent-deep">{m.sku}</td>
+                  <td className="font-semibold text-ink">{m.name}</td>
                   <td>{m.category}</td>
                   <td>{m.unit}</td>
                   <td>{fmtMoney(m.costPerUnit)}</td>
                   <td>
                     <StockCell value={m.inStock} disabled={!canWrite} onCommit={(n) => updateMaterial(m.id, { inStock: n })} />
-                    {low && <AlertTriangle className="inline w-3.5 h-3.5 text-red-400 ml-2" />}
+                    {low && <AlertTriangle className="inline w-3.5 h-3.5 text-danger ml-2" />}
                   </td>
                   <td>{m.reorderAt}</td>
-                  <td className="font-bold text-white">{fmtMoney(m.costPerUnit * m.inStock)}</td>
-                  <td className="text-neutral-500">{m.supplier}</td>
+                  <td className="font-bold text-ink">{fmtMoney(m.costPerUnit * m.inStock)}</td>
+                  <td className="text-muted">{m.supplier}</td>
                   <td>
                     {canManage && (
-                      <button className="text-neutral-700 hover:text-red-400" onClick={() => { if (confirm("Delete?")) deleteMaterial(m.id); }}>
+                      <button className="text-muted hover:text-danger" onClick={() => { if (confirm("Delete?")) deleteMaterial(m.id); }}>
                         <Trash2 className="w-4 h-4" />
                       </button>
                     )}
@@ -118,7 +118,7 @@ export default function MaterialsPage() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 bg-ink/40 z-50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
           <div className="card max-w-lg w-full p-7" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold mb-5">New Material</h2>
             <div className="grid grid-cols-2 gap-3">
