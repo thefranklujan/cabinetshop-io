@@ -23,8 +23,14 @@ export default function SignIn() {
     setLoading(true);
     setErr("");
     const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setLoading(false);
+      return setErr(error.message);
+    }
+    // Join any shop that invited this email before the first screen loads, so the
+    // shop switcher shows it right away. The app layout also does this on every visit.
+    await supabase.rpc("accept_my_invites");
     setLoading(false);
-    if (error) return setErr(error.message);
     router.push("/app");
     router.refresh();
   };

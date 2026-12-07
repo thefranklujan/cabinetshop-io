@@ -5,21 +5,24 @@ import { useState } from "react";
 import {
   LayoutDashboard, Users, FolderKanban, Trello, Boxes, Scissors,
   ShoppingCart, Clock, Calendar, Receipt, BarChart3, Settings,
-  Search, Menu, Plus, LogOut, ListTodo, AlertTriangle, PhoneCall, Lock,
+  Search, Menu, Plus, LogOut, ListTodo, AlertTriangle, PhoneCall, Lock, Target, Hammer,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import type { WorkspaceRole, Plan } from "@/lib/store";
 import FeedbackButton from "@/components/FeedbackButton";
+import { planAllows, PLAN_HOME } from "@/lib/plans";
 
-const NAV: { href: string; label: string; icon: typeof Users; manage?: boolean; free?: boolean }[] = [
-  { href: "/app/followups", label: "Follow-ups", icon: PhoneCall, free: true },
+const NAV: { href: string; label: string; icon: typeof Users; manage?: boolean }[] = [
+  { href: "/app/followups", label: "Follow-ups", icon: PhoneCall },
+  { href: "/app/pipeline", label: "Pipeline", icon: Target },
   { href: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/app/board", label: "Production Board", icon: Trello },
   { href: "/app/projects", label: "Projects", icon: FolderKanban },
   { href: "/app/tasks", label: "Tasks", icon: ListTodo },
   { href: "/app/constraints", label: "Constraints", icon: AlertTriangle },
-  { href: "/app/clients", label: "Contacts", icon: Users, free: true },
+  { href: "/app/clients", label: "Contacts", icon: Users },
+  { href: "/app/jobs", label: "Jobs", icon: Hammer },
   { href: "/app/materials", label: "Materials", icon: Boxes },
   { href: "/app/cutlists", label: "Cut Lists", icon: Scissors },
   { href: "/app/orders", label: "Purchase Orders", icon: ShoppingCart },
@@ -28,7 +31,7 @@ const NAV: { href: string; label: string; icon: typeof Users; manage?: boolean; 
   { href: "/app/invoices", label: "Invoices", icon: Receipt },
   { href: "/app/reports", label: "Reports", icon: BarChart3 },
   { href: "/app/team", label: "Team", icon: Users, manage: true },
-  { href: "/app/settings", label: "Settings", icon: Settings, manage: true, free: true },
+  { href: "/app/settings", label: "Settings", icon: Settings, manage: true },
 ];
 
 export default function Frame({
@@ -39,6 +42,7 @@ export default function Frame({
   workspaces = [],
   activeWorkspaceId = "",
   plan = "full",
+  lapsedOn = null,
 }: {
   children: React.ReactNode;
   workspaceName?: string;
@@ -47,6 +51,8 @@ export default function Frame({
   workspaces?: { id: string; name: string }[];
   activeWorkspaceId?: string;
   plan?: Plan;
+  /** Paid-through date of a paid plan that has ended (owner only). */
+  lapsedOn?: string | null;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -58,11 +64,12 @@ export default function Frame({
   const canManage = role === "owner" || role === "admin";
   const canWrite = canManage || role === "member";
   const isFree = plan === "free";
-  const nav = NAV.filter((item) => (!item.manage || canManage) && (!isFree || item.free));
-  // A Free shop opening a paid module by direct link sees what it is, not a broken page.
-  // "/app" itself only redirects to the shop's home screen, so it is never locked.
-  const lockedPath = isFree && pathname !== "/app" &&
-    !NAV.some((item) => item.free && (pathname === item.href || pathname.startsWith(item.href + "/")));
+  const isFull = plan === "full";
+  // Max and pilots track jobs on the Production Board, so the simple Jobs list stays out of their nav.
+  const nav = NAV.filter((item) => (!item.manage || canManage) && planAllows(plan, item.href) &&
+    !(isFull && item.href === "/app/jobs"));
+  // Opening a module outside the plan by direct link shows what it is, not a broken page.
+  const lockedPath = !planAllows(plan, pathname);
 
   // Workspace switcher (only meaningful when the user belongs to >1 shop). Persists the
   // choice in a year-long cookie read by the app layout, then refreshes the server tree.
@@ -173,15 +180,15 @@ export default function Frame({
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && search.trim()) {
-                  router.push(`${isFree ? "/app/clients" : "/app/projects"}?q=${encodeURIComponent(search.trim())}`);
+                  router.push(`${isFull ? "/app/projects" : "/app/clients"}?q=${encodeURIComponent(search.trim())}`);
                 }
               }}
-              placeholder={isFree ? "Search contacts… (Enter)" : "Search jobs or clients… (Enter)"}
+              placeholder={isFull ? "Search jobs or clients… (Enter)" : "Search contacts… (Enter)"}
               className="w-full pl-9 pr-3 py-2.5 bg-[#0f0f0f] border border-line rounded-lg text-[13px] outline-none focus:border-amber-500"
             />
           </div>
           <div className="flex items-center gap-2">
-            {canWrite && !isFree && (
+            {canWrite && isFull && (
               <Link href="/app/projects" className="btn">
                 <Plus className="w-4 h-4" /> New Job
               </Link>
@@ -192,15 +199,22 @@ export default function Frame({
         {/* Content */}
         <main className="flex-1 overflow-y-auto">
           <div className="p-5 lg:p-8 max-w-[1500px] mx-auto w-full">
+            {lapsedOn && (
+              <div role="status" className="mb-5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-[13px] text-amber-200">
+                Your paid plan ended on {new Date(lapsedOn + "T00:00:00").toLocaleDateString()}. Your shop is on Free for now:
+                everything is kept, and teammates are paused until you renew.
+              </div>
+            )}
             {lockedPath ? (
               <div className="card p-10 text-center max-w-lg mx-auto mt-10">
                 <Lock className="w-6 h-6 mx-auto mb-3 text-amber-500" />
-                <h1 className="text-xl font-bold mb-2">Not part of the Free plan</h1>
+                <h1 className="text-xl font-bold mb-2">Not part of the {isFree ? "Free" : "Pro"} plan</h1>
                 <p className="text-neutral-400 text-[14px] mb-6">
-                  Free covers your contacts, inquiries and callbacks. Estimate tracking, jobs and
-                  production tools come with a paid plan.
+                  {isFree
+                    ? "Free covers your contacts, inquiries and callbacks. Estimates, the pipeline, jobs and your team come with Pro."
+                    : "Pro covers follow-ups, estimates, the pipeline, won jobs and your team. Production tools come with Max."}
                 </p>
-                <Link href="/app/followups" className="btn btn-primary">Back to Follow-ups</Link>
+                <Link href={PLAN_HOME[plan]} className="btn btn-primary">Back to Follow-ups</Link>
               </div>
             ) : children}
           </div>

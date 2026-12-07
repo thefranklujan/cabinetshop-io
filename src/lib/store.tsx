@@ -9,6 +9,7 @@ import type {
 import { GATE_DEFS, RELEASE_STAGE } from "./readiness";
 import { STAGES } from "./types";
 import { STARTER_TEMPLATES } from "./templates";
+import type { Plan } from "./plans";
 
 export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
 
@@ -31,7 +32,7 @@ type Store = {
   templateItems: TemplateItem[];
 };
 
-export type Plan = "free" | "full";
+export type { Plan } from "./plans";
 
 export type NewInquiry = {
   clientId?: string;
@@ -50,7 +51,7 @@ type Ctx = Store & {
   /** set when a read failed: screens show an error with retry instead of an empty shop */
   loadError: string | null;
   reload: () => Promise<void>;
-  /** "free" = one-owner callback CRM; "full" = pilots and paid shops (every module) */
+  /** "free" = one-owner callback CRM; "pro" = pipeline, simple jobs, team; "full" = Max and pilots */
   plan: Plan;
   workspaceId: string | null;
   role: WorkspaceRole;
@@ -66,6 +67,8 @@ type Ctx = Store & {
   createInquiry: (i: NewInquiry) => Promise<string | null>;
   /** records the first win once, even on a double tap; later calls change nothing */
   markWon: (projectId: string, amount: number | null) => Promise<boolean>;
+  /** Set or change an estimate's amount; the old and new values go to the job's history. */
+  reviseEstimate: (projectId: string, amount: number | null, sentOn?: string) => Promise<boolean>;
   deleteClient: (id: string) => Promise<void>;
   addProject: (p: Omit<Project, "id" | "createdAt">, templateId?: string) => Promise<void>;
   updateProject: (id: string, patch: Partial<Project>) => Promise<boolean>;
@@ -309,15 +312,18 @@ export function StoreProvider({
   const reload = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
-    if (plan === "free") {
-      // A Free shop is a callback CRM: load only what its screens use.
-      const [c, p, tk, me] = await Promise.all([
+    if (plan !== "full") {
+      // Free and Pro load only what their screens use; Pro adds the estimate history.
+      const [c, p, tk, me, ac] = await Promise.all([
         supabase.from("clients").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }),
         supabase.from("projects").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }),
         supabase.from("tasks").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }),
         supabase.rpc("workspace_member_emails", { ws: workspaceId }),
+        plan === "pro"
+          ? supabase.from("activity").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }).limit(500)
+          : Promise.resolve({ data: [], error: null }),
       ]);
-      const err = c.error || p.error || tk.error || me.error;
+      const err = c.error || p.error || tk.error || me.error || ac.error;
       if (err) {
         setLoadError(err.message);
         setLoading(false);
@@ -329,6 +335,7 @@ export function StoreProvider({
         projects: (p.data || []).map(fromProject),
         tasks: (tk.data || []).map(fromTask),
         members: (me.data || []).map(fromMember),
+        activity: (ac.data || []).map(fromActivity),
       });
       setLoading(false);
       return;
@@ -465,6 +472,15 @@ export function StoreProvider({
       if (failed("Marking the job won", error)) return false;
       await reload();
       return true;
+    },
+    reviseEstimate: async (projectId, amount, sentOn) => {
+      if (!canWrite) { denyWrite(); return false; }
+      const { data, error } = await supabase.rpc("revise_estimate", {
+        p_project: projectId, p_amount: amount, p_sent: sentOn || null,
+      });
+      if (failed("Saving the estimate", error)) return false;
+      await reload();
+      return data === true;
     },
     deleteClient: async (id) => {
       if (!canManage) return denyDelete();
