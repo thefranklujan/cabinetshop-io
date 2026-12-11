@@ -17,6 +17,8 @@ under `/platform/*`. `CLAUDE.md` is a symlink to this file.
 - **Stack:** Next.js 14.2 (App Router), React 18, TypeScript, Supabase Auth (email and password;
   no Clerk), Supabase Postgres with row level security (no Airtable), Resend for outreach email,
   Tailwind 3.4, Lucide, Vercel. Supabase project ref `ibarpcoigmpnicljeyzu`.
+- **Public leads** (contact and early-access forms) save in Supabase, then also go to Studio
+  (`src/lib/studioLeads.ts`) when `STUDIO_INTAKE_KEY` is set; a Studio failure never fails the form.
 - **Tenant isolation:** enforced in the database. Every shop table is gated by RLS:
   `workspace_id in (select current_workspaces())`, where `current_workspaces()` returns the
   caller's workspaces from `workspace_members`. The client never filters by workspace itself; RLS
