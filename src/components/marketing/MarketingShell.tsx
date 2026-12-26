@@ -17,7 +17,7 @@ export default function MarketingShell({ children }: { children: React.ReactNode
           <Link href="/" className="flex items-center">
             <Brand />
           </Link>
-          <nav className="hidden md:flex gap-8 text-[14px] text-body">
+          <nav className="hidden md:flex gap-4 lg:gap-8 text-[14px] text-body">
             {NAV.slice(1).map((n) => (
               <Link key={n.href} href={n.href} className="hover:text-ink transition">
                 {n.label}
@@ -47,7 +47,7 @@ export default function MarketingShell({ children }: { children: React.ReactNode
               <Brand />
             </Link>
             <p className="mt-4 max-w-sm text-muted">
-              The operating system for custom cabinet shops. A Crafted Systems product.
+              Follow-ups and job tracking for custom cabinet shops. A Crafted Systems product.
             </p>
           </div>
           <div>

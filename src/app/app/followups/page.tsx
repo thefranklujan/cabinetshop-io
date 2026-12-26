@@ -66,7 +66,7 @@ export default function FollowupsPage() {
           <h2 className="text-lg font-bold mb-1">Who do you owe a call?</h2>
           <p className="text-body text-[14px] mb-5">
             Add the last person who asked about cabinets and pick a day to call them back.
-            They’ll show up here on that day.
+            You’ll see them here as soon as you save.
           </p>
           {canWrite && <button onClick={() => setAdding(true)} className="btn btn-primary min-h-[44px]"><Plus className="w-4 h-4" /> Add your first inquiry</button>}
         </div>

@@ -4,14 +4,19 @@ import { useState } from "react";
 // Real contact capture: posts to /api/contact (durable contact_messages table,
 // triaged at /platform/inbox). Failure is surfaced with a direct email fallback,
 // never a fake success.
-export default function ContactForm() {
-  const [form, setForm] = useState({ name: "", shopName: "", email: "", message: "" });
+const inquiries = {
+  Pro: "I’m interested in Pro for tracking estimates, managing jobs and working with my team. Could you share pricing and setup details?",
+  Max: "I’m interested in Max for managing production, materials and cut lists. Could you share pricing and setup details?",
+};
+
+export default function ContactForm({ plan }: { plan?: keyof typeof inquiries }) {
+  const [form, setForm] = useState({ name: "", shopName: "", email: "", message: plan ? inquiries[plan] : "" });
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [err, setErr] = useState("");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.email || !form.message) {
+    if (!form.email.trim() || !form.message.trim()) {
       setErr("Email and message are required.");
       return;
     }
@@ -23,9 +28,9 @@ export default function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        setErr(body.error || "We could not save your message. Please email hello@cabinetshop.io directly.");
+      const body = await res.json().catch(() => null);
+      if (!res.ok || body?.success !== true) {
+        setErr(body?.error || "We could not save your message. Please email hello@cabinetshop.io directly.");
         setState("error");
         return;
       }
@@ -38,37 +43,40 @@ export default function ContactForm() {
 
   if (state === "sent") {
     return (
-      <div className="card p-8 text-center">
-        <h2 className="text-[20px] font-extrabold mb-2">Got it.</h2>
+      <div role="status" className="card p-8 text-center min-w-0">
+        <h2 className="text-[20px] font-extrabold mb-2">Message received</h2>
         <p className="text-[14px] text-body">
-          Your message is saved and the founder reads every one. You&apos;ll hear back at{" "}
-          <span className="text-accent-deep">{form.email}</span>, usually within one business day.
+          We saved your message with the reply address{" "}
+          <span className="text-accent-deep break-all">{form.email}</span>.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="card p-8 space-y-4">
+    <form onSubmit={submit} className="card p-5 sm:p-8 space-y-4 min-w-0">
       <h2 className="text-[20px] font-extrabold mb-2">Send us a note</h2>
-      <p className="text-[13px] text-muted mb-4">Tell us about your shop. We&apos;ll get back fast.</p>
-      <div className="grid grid-cols-2 gap-3">
+      {plan && <p className="text-[13px] text-muted">Edit the message below to add your questions.</p>}
+      <div className="grid sm:grid-cols-2 gap-3">
         <div>
-          <div className="label">Your Name</div>
-          <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="John Smith" />
+          <label htmlFor="name" className="label">Your Name</label>
+          <input id="name" autoComplete="name" maxLength={200} disabled={state === "sending"} className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="John Smith" />
         </div>
         <div>
-          <div className="label">Shop Name</div>
-          <input className="input" value={form.shopName} onChange={(e) => setForm({ ...form, shopName: e.target.value })} placeholder="Acme Cabinet Co" />
+          <label htmlFor="shopName" className="label">Shop Name</label>
+          <input id="shopName" autoComplete="organization" maxLength={200} disabled={state === "sending"} className="input" value={form.shopName} onChange={(e) => setForm({ ...form, shopName: e.target.value })} placeholder="Acme Cabinet Co" />
         </div>
       </div>
       <div>
-        <div className="label">Email *</div>
-        <input type="email" required className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" />
+        <label htmlFor="email" className="label">Email *</label>
+        <input type="email" required id="email" autoComplete="email" maxLength={320} disabled={state === "sending"} className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" />
       </div>
       <div>
-        <div className="label">How can we help? *</div>
+        <label htmlFor="message" className="label">How can we help? *</label>
         <textarea
+          id="message"
+          maxLength={5000}
+          disabled={state === "sending"}
           required
           className="input"
           rows={5}
@@ -77,7 +85,7 @@ export default function ContactForm() {
           placeholder="Tell us about your shop, your team size, what tools you're using today…"
         />
       </div>
-      {err && <div className="text-danger text-[12px]">{err}</div>}
+      {err && <div role="alert" className="text-danger text-[12px]">{err}</div>}
       <button
         type="submit"
         disabled={state === "sending"}

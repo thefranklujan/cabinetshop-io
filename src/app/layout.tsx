@@ -21,9 +21,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CabinetShop.io — Operating System for Custom Cabinet Shops",
+  title: "CabinetShop.io — Free Callback Tracker for Cabinet Shops",
   icons: { icon: { url: "/cabinetshop-mark.svg", type: "image/svg+xml" } },
-  description: "Run your entire cabinet shop from one live board.",
+  description: "Track cabinet inquiries, contacts and follow-ups for free. See who to call today and which jobs still need a next step.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
