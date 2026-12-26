@@ -74,6 +74,7 @@ struct Calls: View {
 
 private struct CallCard: View {
     @Environment(Workspace.self) private var store
+    @State private var showPracticeCall = false
     let task: Callback
     let featured: Bool
     let today: String
@@ -107,10 +108,17 @@ private struct CallCard: View {
             }
             HStack(spacing: 10) {
                 if let phone = phoneURL(contact?.phone ?? "") {
-                    Link(destination: phone) {
-                        Label("Call", systemImage: "phone.fill").frame(maxWidth: .infinity, minHeight: 44)
-                            .foregroundStyle(.black).background(Color.honey, in: Capsule())
-                    }.accessibilityLabel("Call " + name)
+                    if store.local {
+                        Button { showPracticeCall = true } label: { callLabel("Practice call") }
+                            .accessibilityLabel("Practice call to " + name)
+                            .alert("Practice call to " + name, isPresented: $showPracticeCall) {
+                                Button("OK") {}
+                            } message: {
+                                Text("No call was placed. Tap Done to finish the callback, then schedule another under Needs a next step.")
+                            }
+                    } else {
+                        Link(destination: phone) { callLabel("Call") }.accessibilityLabel("Call " + name)
+                    }
                 }
                 if store.shop.canWrite {
                     Button {
@@ -130,5 +138,11 @@ private struct CallCard: View {
         .background(featured ? Color.honey.opacity(0.17) : Color.clear)
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 23))
+    }
+
+    private func callLabel(_ title: String) -> some View {
+        Label(title, systemImage: "phone.fill")
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .foregroundStyle(.black).background(Color.honey, in: Capsule())
     }
 }

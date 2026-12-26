@@ -125,8 +125,13 @@ struct Contacts: View {
                     NavigationLink {
                         List {
                             Section {
-                                if let phone = phoneURL(contact.phone) { Link(contact.phone, destination: phone) }
-                                if let email = URL(string: "mailto:" + contact.email), !contact.email.isEmpty { Link(contact.email, destination: email) }
+                                if store.local {
+                                    if !contact.phone.isEmpty { Text(verbatim: contact.phone) }
+                                    if !contact.email.isEmpty { Text(verbatim: contact.email) }
+                                } else {
+                                    if let phone = phoneURL(contact.phone) { Link(contact.phone, destination: phone) }
+                                    if let email = URL(string: "mailto:" + contact.email), !contact.email.isEmpty { Link(contact.email, destination: email) }
+                                }
                                 if store.shop.canWrite {
                                     Button("Add inquiry", systemImage: "plus") { sheet = .add(contact) }
                                 }

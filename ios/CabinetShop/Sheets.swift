@@ -34,7 +34,7 @@ struct Editor: View {
                 Section {
                     DatePicker("Call back on", selection: $date, displayedComponents: .date)
                     if inquiry == nil { TextField("Next step", text: $draft.title) }
-                } footer: { Text(store.local ? "Practice changes stay on this iPhone." : "Saving updates " + store.shop.name + ".") }
+                } footer: { Text(store.local ? "Use sample details. Practice changes stay on this iPhone." : "Saving updates " + store.shop.name + ".") }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
             }
             .navigationTitle(inquiry == nil ? "New inquiry" : "Schedule callback")
@@ -67,7 +67,6 @@ struct SettingsPage: View {
                 Label(store.shop.name, systemImage: "cabinet.fill").font(.headline)
                 if store.local {
                     Button("Sign in to your shop") { sheet = .login }
-                    Link("Create a free shop", destination: URL(string: "https://cabinetshop.io/sign-up")!)
                 } else {
                     Button("Sign out", role: .destructive) { store.logout() }.disabled(store.busy)
                 }
@@ -94,7 +93,7 @@ struct Login: View {
                 Section {
                     TextField("Email", text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
                     SecureField("Password", text: $password).textContentType(.password)
-                } footer: { Text("Use your CabinetShop.io account. Practice records stay separate.") }
+                } footer: { Text("Signing in opens your live shop. Changes there are shared with your shop. Practice records stay separate.") }
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
                 Button {
                     Task {

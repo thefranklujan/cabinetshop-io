@@ -45,3 +45,5 @@ more specific, so the global ask-first rules are the guide.
 ## Native iPhone app
 
 Open `ios/CabinetShop.xcodeproj`, scheme CabinetShop, iOS 17+. Use Xcode’s default Derived Data or a path under `/tmp` because synced Documents metadata can break simulator signing. Test with the practice shop and the loopback-only Swift check in `ios/Tests/RemoteCheck.swift`. The default sign-in connects to live CabinetShop.io. Never submit test records there.
+
+CabinetShop.io uses App Store Connect app 6852525433, team 287LMVY6W6. Use `ios/TestFlight.plist` for internal-only uploads or `ios/ExternalTestFlight.plist` for external review. Keep practice calls simulated and avoid adding a browser signup link without in-app account deletion. Check the intended build number and testing group in App Store Connect after processing.
