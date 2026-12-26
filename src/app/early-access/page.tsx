@@ -17,17 +17,22 @@ export default function EarlyAccessPage() {
     if (!form.shopName || !form.email) return setErr("Shop name and email are required.");
     setLoading(true);
     setErr("");
-    const res = await fetch("/api/early-access", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    setLoading(false);
-    if (!res.ok) {
+    try {
+      const res = await fetch("/api/early-access", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
       const body = await res.json();
-      return setErr(body.error || "Something went wrong. Try again.");
+      if (!res.ok || body?.success !== true) {
+        return setErr(body?.error || "We could not confirm your request. Please try again.");
+      }
+      setSubmitted(true);
+    } catch {
+      setErr("We could not confirm your request. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
     }
-    setSubmitted(true);
   };
 
   if (submitted) {
@@ -37,15 +42,15 @@ export default function EarlyAccessPage() {
           <div className="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/40 grid place-items-center mx-auto" style={{ marginBottom: "24px" }}>
             <Check className="w-8 h-8 text-accent-deep" />
           </div>
-          <h1 className="text-[28px] font-extrabold" style={{ marginBottom: "8px" }}>You're on the list.</h1>
+          <h1 className="text-[28px] font-extrabold" style={{ marginBottom: "8px" }}>Setup request received.</h1>
           <p className="text-body text-[15px]" style={{ marginBottom: "24px" }}>
-            Your request is saved. We review early access requests in the order they come in, and you'll hear from us by email within two business days to get your shop set up personally.
+            Your request is saved. You can also start tracking callbacks for free today.
           </p>
           <p className="text-muted text-[13px]" style={{ marginBottom: "32px" }}>
-            In the meantime, here's what you're getting: a 13-stage production board, materials tracking, cut lists, shop floor time tracking, invoicing, and reports that actually tell you which jobs make money.
+            Free includes contacts and follow-ups for one owner. <Link href="/pricing" className="underline">Compare plans</Link> for team and production tools.
           </p>
-          <Link href="/" className="inline-flex items-center gap-2 text-accent-deep font-semibold text-[14px]">
-            Back to CabinetShop.io <ArrowRight className="w-4 h-4" />
+          <Link href="/sign-up" className="inline-flex items-center gap-2 text-accent-deep font-semibold text-[14px]">
+            Start free <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </main>
@@ -60,10 +65,10 @@ export default function EarlyAccessPage() {
             <Brand />
           </Link>
           <h1 className="text-[32px] font-extrabold tracking-tight" style={{ marginTop: "24px", marginBottom: "8px" }}>
-            Request Early Access
+            Request setup help
           </h1>
           <p className="text-body text-[15px]">
-            We're onboarding shops one at a time to make sure every setup is dialed. Tell us about your shop and we'll get you in.
+            Tell us about your shop for personal setup help. For free callback tracking, <Link href="/sign-up" className="underline">start now</Link>.
           </p>
         </div>
 
@@ -111,10 +116,10 @@ export default function EarlyAccessPage() {
           </div>
           {err && <div className="text-danger text-[12px]" style={{ marginTop: "12px" }}>{err}</div>}
           <button type="submit" className="btn btn-primary w-full justify-center" style={{ marginTop: "24px" }} disabled={loading}>
-            {loading ? "Submitting..." : "Request Early Access"}
+            {loading ? "Submitting..." : "Request setup help"}
           </button>
           <p className="text-muted text-[11px] text-center" style={{ marginTop: "16px" }}>
-            Free to start. No credit card. We'll set up your shop personally.
+            This request does not create an account.
           </p>
         </form>
       </div>

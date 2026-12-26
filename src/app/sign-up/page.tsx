@@ -16,12 +16,13 @@ export default function SignUp() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!shopName.trim()) return setErr("Enter a shop name.");
     setLoading(true);
     setErr("");
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { shop_name: shopName } },
+      options: { data: { shop_name: shopName.trim() } },
     });
     setLoading(false);
     if (error || !data.user) return setErr(error?.message || "Sign up failed");
@@ -42,25 +43,29 @@ export default function SignUp() {
           <Brand />
         </Link>
         <div className="card p-8">
-          <h1 className="text-2xl font-extrabold mb-1">Start your shop</h1>
-          <p className="text-muted text-[13px] mb-6">Free forever to start. No credit card.</p>
+          <h1 className="text-2xl font-extrabold mb-1">Start your free shop</h1>
+          <p className="text-muted text-[13px] mb-6">Track contacts and callbacks free for one owner. No credit card.</p>
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <div className="label">Shop Name</div>
-              <input required className="input" placeholder="Acme Cabinet Co" value={shopName} onChange={(e) => setShopName(e.target.value)} />
+              <label htmlFor="shop" className="label">Shop Name</label>
+              <input id="shop" autoComplete="organization" required className="input" placeholder="Acme Cabinet Co" value={shopName} onChange={(e) => setShopName(e.target.value)} />
             </div>
             <div>
-              <div className="label">Email</div>
-              <input type="email" required className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <label htmlFor="email" className="label">Email</label>
+              <input id="email" autoComplete="email" type="email" required className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div>
-              <div className="label">Password</div>
-              <input type="password" required minLength={6} className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <label htmlFor="password" className="label">Password</label>
+              <input id="password" autoComplete="new-password" type="password" required minLength={6} className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
-            {err && <div className="text-danger text-[12px]">{err}</div>}
+            {err && <div role="alert" className="text-danger text-[12px]">{err}</div>}
             <button type="submit" className="btn btn-primary w-full justify-center" disabled={loading}>
-              {loading ? "Creating shop…" : "Create Shop →"}
+              {loading ? "Creating shop…" : "Create free shop →"}
             </button>
+            <p className="text-xs text-muted leading-relaxed">
+              By creating a shop you agree to the <Link className="underline" href="/terms">terms</Link>.
+              See our <Link className="underline" href="/privacy">privacy policy</Link>.
+            </p>
           </form>
           <div className="mt-6 text-center text-[12px] text-muted">
             Already have an account?{" "}
