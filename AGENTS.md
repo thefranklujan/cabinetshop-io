@@ -49,3 +49,5 @@ Open `ios/CabinetShop.xcodeproj`, scheme CabinetShop, iOS 17+. Use Xcode’s def
 CabinetShop.io uses App Store Connect app 6852525433, team 287LMVY6W6. Use `ios/TestFlight.plist` for internal-only uploads or `ios/ExternalTestFlight.plist` for external review. Keep practice calls simulated and avoid adding a browser signup link without in-app account deletion. Check the intended build number and testing group in App Store Connect after processing.
 
 Run the expanded iPhone checks with both LOCAL_TEST and PRODUCTION_TEST as shown in ios/Tests/RemoteCheck.swift so the second-session stale estimate check runs too.
+
+Run `python3 -I supabase/checks/concurrent_edits_check.py` locally to verify overlapping saves and keep the original revision through every editor, including Edit Details.

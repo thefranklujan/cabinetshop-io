@@ -277,7 +277,7 @@ private struct OperationsForm: View {
     let kind: Kind
     let jobID: String?
     @Binding var date: Date
-    let existing: ShopRow?
+    @State private var existing: ShopRow?
     @State private var project: String
     @State private var day: Date
     @State private var type: String
@@ -294,12 +294,46 @@ private struct OperationsForm: View {
     init(kind: Kind, jobID: String?, date: Binding<Date> = .constant(Date()), existing: ShopRow? = nil) {
         self.kind = kind
         self.jobID = jobID
-        self.existing = existing
+        _existing = State(initialValue:existing)
         _date = date
         _project = State(initialValue: jobID ?? "")
         _day = State(initialValue: localDate(existing?["date"] ?? "") ?? date.wrappedValue)
         _type = State(initialValue: existing?["type"] ?? "Install")
         _notes = State(initialValue: existing?["notes"] ?? "")
+    }
+
+    private var conflict: ShopRow? {
+        guard let existing, let latest = store.rows("schedule_events").first(where:{ $0.id == existing.id }) else { return nil }
+        let changed = ["date","type","project_id"].contains { existing[$0] != latest[$0] }
+        let staleNotes = notes != existing["notes"] && existing["notes_revision"] != latest["notes_revision"]
+        return changed || staleNotes ? latest : nil
+    }
+
+    private func compare(_ saved: ShopRow) -> some View {
+        Section {
+            Label("Visit changed",systemImage:"exclamationmark.triangle").font(.headline)
+            Text(saved["type"] + " · " + Day.label(saved["date"]))
+            Text(saved["notes"].isEmpty ? "No saved notes" : saved["notes"]).textSelection(.enabled)
+            if let original = existing, original["project_id"] == saved["project_id"] {
+                Button("Keep my edits for review") {
+                    // Rebase only fields the editor actually changed. Saving is a separate action.
+                    if notes == original["notes"] { notes = saved["notes"] }
+                    if type == original["type"] { type = saved["type"] }
+                    if Day.key(day) == original["date"], let updated = localDate(saved["date"]) { day = updated }
+                    existing = saved
+                    failure = ""
+                }
+                Button("Use saved visit") {
+                    notes = saved["notes"]
+                    type = saved["type"]
+                    day = localDate(saved["date"]) ?? day
+                    existing = saved
+                    failure = ""
+                }
+            } else { Text("The job changed. Copy your notes and reopen this visit.") }
+        } header: { Text("Latest saved visit") } footer: {
+            Text("Your draft is still above. Review both versions and combine notes before saving.")
+        }
     }
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -362,6 +396,7 @@ private struct OperationsForm: View {
                         Text("For recordkeeping only. No invoice is sent and no money moves.").font(.footnote)
                     }
                 }
+                if let conflict { compare(conflict) }
                 if let problem { Text(problem).foregroundStyle(.secondary) }
                 if !failure.isEmpty { Text(failure).foregroundStyle(.red) }
             }
@@ -373,14 +408,14 @@ private struct OperationsForm: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(kind == .shift ? "Clock in" : "Save") { Task { await save() } }
-                        .disabled(saving || store.busy || !store.shop.canWrite || problem != nil)
+                        .disabled(saving || store.busy || !store.shop.canWrite || problem != nil || conflict != nil)
                 }
             }
         }
     }
 
     private func save() async {
-        guard !saving, problem == nil, let job = store.job(project) else { return }
+        guard !saving, conflict == nil, problem == nil, let job = store.job(project) else { return }
         saving = true
         defer { saving = false }
         do {
@@ -388,11 +423,7 @@ private struct OperationsForm: View {
             case .visit:
                 let fields = ["project_id": project, "type": type, "date": Day.key(day), "notes": notes]
                 if let existing {
-                    let changed = fields.filter { existing[$0.key] != $0.value }
-                    if !changed.isEmpty {
-                        try await store.update("schedule_events", existing.id, changed,
-                            matching: ["date":existing["date"], "type":existing["type"], "project_id":existing["project_id"]])
-                    }
+                    try await store.saveVisit(existing, type:type, date:Day.key(day), notes:notes)
                 } else { try await store.insert("schedule_events", fields) }
                 date = day
             case .shift:

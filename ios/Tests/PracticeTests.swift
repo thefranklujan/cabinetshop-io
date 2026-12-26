@@ -37,6 +37,15 @@ struct PracticeTests {
         precondition(restored.rows("activity").count == 3 && restored.rows("gates").count == 18)
         precondition(restored.rows("purchase_orders")[0].array("items")[0].number("cost") == Decimal(475)/100)
         precondition(restored.data.callbacks.count == 3 && restored.data.contacts.count == 6)
+        try await restored.insert("schedule_events",["project_id":desk.id,"type":"Install","date":Day.key()])
+        let originalVisit = restored.rows("schedule_events")[0]
+        try await restored.saveVisit(originalVisit,type:"Install",date:Day.key(),notes:"Recheck widths")
+        do { try await restored.saveVisit(originalVisit,type:"Measure",date:Day.key(),notes:"Stale"); fatalError("Lost visit edit") }
+        catch is Remote.Failure {}
+        let edited = Workspace(key:key).rows("schedule_events")[0]
+        precondition(edited["notes"] == "Recheck widths" && edited["type"] == "Install")
+        try await restored.saveVisit(originalVisit,type:"Install",date:Day.key(Day.tomorrow),notes:"")
+        precondition(restored.rows("schedule_events")[0]["notes"] == "Recheck widths")
         let stock = restored.rows("materials")[0]
         try await restored.update("materials",stock.id,["in_stock":2],matching:["in_stock":3])
         do { try await restored.update("materials",stock.id,["in_stock":1],matching:["in_stock":3]); fatalError("Stale edit") }

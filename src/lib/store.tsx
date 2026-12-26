@@ -10,6 +10,8 @@ import { GATE_DEFS, RELEASE_STAGE } from "./readiness";
 import { STAGES } from "./types";
 import { STARTER_TEMPLATES } from "./templates";
 import type { Plan } from "./plans";
+import { localDay } from "./dates";
+import { saleParameters, savedInquiry, type SaleEdit } from "./sale-edit";
 
 export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
 
@@ -50,7 +52,7 @@ type Ctx = Store & {
   loading: boolean;
   /** set when a read failed: screens show an error with retry instead of an empty shop */
   loadError: string | null;
-  reload: () => Promise<void>;
+  reload: () => Promise<Project[] | undefined>;
   /** "free" = one-owner callback CRM; "pro" = pipeline, simple jobs, team; "full" = Max and pilots */
   plan: Plan;
   workspaceId: string | null;
@@ -65,10 +67,8 @@ type Ctx = Store & {
   updateClient: (id: string, patch: Partial<Client>) => Promise<boolean>;
   /** contact + inquiry + first callback in one database transaction; returns the inquiry id */
   createInquiry: (i: NewInquiry) => Promise<string | null>;
-  /** records the first win once, even on a double tap; later calls change nothing */
-  markWon: (projectId: string, amount: number | null) => Promise<boolean>;
-  /** Set or change an estimate's amount; the old and new values go to the job's history. */
-  reviseEstimate: (projectId: string, amount: number | null, sentOn?: string) => Promise<boolean>;
+  latestInquiry: (id: string) => Promise<Project | null>;
+  saveSale: (base: Project, edit: SaleEdit) => Promise<Project | "conflict" | "changed" | "error">;
   deleteClient: (id: string) => Promise<void>;
   addProject: (p: Omit<Project, "id" | "createdAt">, templateId?: string) => Promise<void>;
   updateProject: (id: string, patch: Partial<Project>) => Promise<boolean>;
@@ -130,6 +130,7 @@ const fromProject = (r: any): Project => ({
   stage: r.stage as Stage,
   contractTotal: r.contract_total == null ? null : Number(r.contract_total),
   paid: Number(r.paid || 0),
+  saleRevision: r.sale_revision,
   salesStatus: r.sales_status ?? null, leadSource: r.lead_source || undefined,
   estimateSentAt: r.estimate_sent_at || undefined, decisionDate: r.decision_date || undefined,
   lostReason: r.lost_reason || undefined, wonAt: r.won_at || undefined,
@@ -329,16 +330,17 @@ export function StoreProvider({
         setLoading(false);
         return;
       }
+      const projects = (p.data || []).map(fromProject);
       setStore({
         ...empty,
         clients: (c.data || []).map(fromClient),
-        projects: (p.data || []).map(fromProject),
+        projects,
         tasks: (tk.data || []).map(fromTask),
         members: (me.data || []).map(fromMember),
         activity: (ac.data || []).map(fromActivity),
       });
       setLoading(false);
-      return;
+      return projects;
     }
     // Scope every read to the active workspace. RLS already limits rows to the caller's
     // workspaces, but a user in multiple shops would otherwise see merged data — and the
@@ -368,9 +370,10 @@ export function StoreProvider({
       setLoading(false);
       return;
     }
+    const projects = (p.data || []).map(fromProject);
     setStore({
       clients: (c.data || []).map(fromClient),
-      projects: (p.data || []).map(fromProject),
+      projects,
       materials: (m.data || []).map(fromMaterial),
       cutlist: (cl.data || []).map(fromCut),
       pos: (po.data || []).map(fromPO),
@@ -387,6 +390,7 @@ export function StoreProvider({
       templateItems: (ti.data || []).map(fromTemplateItem),
     });
     setLoading(false);
+    return projects;
   }, [supabase, workspaceId, plan]);
 
   useEffect(() => {
@@ -466,21 +470,25 @@ export function StoreProvider({
       await reload();
       return (data as string) ?? null;
     },
-    markWon: async (projectId, amount) => {
-      if (!canWrite) { denyWrite(); return false; }
-      const { error } = await supabase.rpc("mark_project_won", { p_project: projectId, p_amount: amount });
-      if (failed("Marking the job won", error)) return false;
-      await reload();
-      return true;
+    // A conflict read must leave the editor mounted even if this request fails.
+    latestInquiry: async (id) => {
+      const { data } = await supabase.from("projects").select("*")
+        .eq("workspace_id", workspaceId).eq("id", id).maybeSingle();
+      return data ? fromProject(data) : null;
     },
-    reviseEstimate: async (projectId, amount, sentOn) => {
-      if (!canWrite) { denyWrite(); return false; }
-      const { data, error } = await supabase.rpc("revise_estimate", {
-        p_project: projectId, p_amount: amount, p_sent: sentOn || null,
+    saveSale: async (base, edit) => {
+      if (!canWrite || !workspaceId) { denyWrite(); return "error"; }
+      const params = saleParameters(workspaceId, base, edit, localDay());
+      if (!params) return "conflict";
+      const { data, error } = await supabase.rpc("save_sale_checked", {
+        ...params,
+        p_gates: plan === "full" && edit.action === "won"
+          ? GATE_DEFS.map((d) => ({ gate_key: d.key, mode: d.defaultMode, blocks_stage: d.blocksStage }))
+          : [],
       });
-      if (failed("Saving the estimate", error)) return false;
-      await reload();
-      return data === true;
+      if (failed("Saving the inquiry", error)) return "error";
+      if (!data || typeof data !== "string") return "conflict";
+      return savedInquiry(await reload(), base.id, data) ?? "changed";
     },
     deleteClient: async (id) => {
       if (!canManage) return denyDelete();

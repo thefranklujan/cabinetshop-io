@@ -15,6 +15,13 @@ import SwiftUI
     private func loadPractice() {
         data = UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) } ?? .sample
         if data.tables == nil { data.upgradePractice() }
+        // Older practice snapshots predate revisions. Keep every existing row.
+        for (table,key) in [("projects","sale_revision"),("schedule_events","notes_revision")] {
+            let existing = data.tables?[table] ?? []
+            data.tables?[table] = existing.map {
+                $0[key].isEmpty ? ShopRow($0.fields.merging([key:UUID().uuidString]) { _, new in new }) : $0
+            }
+        }
     }
     func logout() {
         guard !busy else { return }
@@ -133,26 +140,64 @@ import SwiftUI
         }
     }
 
+    func saveDetails(_ table: String, original: ShopRow, patch: [String:Any]) async throws {
+        var expected = [String:Any]()
+        // A server-side revision protects the quote text without putting notes or names into URLs.
+        if table == "projects" {
+            guard UUID(uuidString:original["sale_revision"]) != nil else {
+                throw Remote.Failure("This shop needs the editing update. Refresh before saving details.")
+            }
+            expected["sale_revision"] = original["sale_revision"]
+            for key in ["start_date","due_date","priority","cabinet_count","square_feet"] where patch[key] != nil {
+                expected[key] = original.fields[key] ?? NSNull()
+            }
+        }
+        do { try await update(table, original.id, patch, matching:expected) }
+        catch {
+            if !busy, let api = remote { await refreshAfterFailure(api) }
+            throw error
+        }
+    }
+
+    func saveVisit(_ original: ShopRow, type: String, date: String, notes: String) async throws {
+        let changed = ["type":type,"date":date,"notes":notes].filter { original[$0.key] != $0.value }
+        guard !changed.isEmpty else { return }
+        var expected: [String:Any] = ["date":original["date"], "type":original["type"], "project_id":original["project_id"]]
+        if changed["notes"] != nil {
+            guard UUID(uuidString:original["notes_revision"]) != nil else {
+                throw Remote.Failure("This shop needs the editing update. Refresh before saving notes.")
+            }
+            // Keep note text out of URL filters. Date-only saves never write notes.
+            expected["notes_revision"] = original["notes_revision"]
+        }
+        do { try await update("schedule_events",original.id,changed,matching:expected) }
+        catch {
+            if !busy, let api = remote { await refreshAfterFailure(api) }
+            throw error
+        }
+    }
+
     func sale(_ project: ShopRow, amount: Decimal?, win: Bool) async throws {
+        try await saveSale(project, action:win ? "won" : "estimate", amount:amount)
+    }
+
+    func saveSale(_ project: ShopRow, action: String, amount: Decimal? = nil, reason: String? = nil) async throws {
+        let win = action == "won"
         guard !busy, shop.canWrite, let current = job(project.id), current.open,
-              current.amount == project.amount, current["sales_status"] == project["sales_status"], win || amount != nil else { throw Remote.Failure("Refresh this inquiry first.") }
+              current["sale_revision"] == project["sale_revision"], action != "estimate" || amount != nil
+        else { throw Remote.Failure("Someone updated this inquiry. Review the saved version.") }
         busy = true
         defer { busy = false }
         let gates = win && shop.tier == .full && !rows("gates").contains { $0["project_id"] == project.id }
             ? productionGates(jobID:project.id) : []
         if let api = remote {
-            let latest = try await api.load(shop)
-            data = latest
-            guard let fresh = job(project.id), fresh.open, fresh.amount == project.amount,
-                  fresh["sales_status"] == project["sales_status"] else {
-                throw Remote.Failure("Someone updated this inquiry. Reopen it to review the changes.")
-            }
-            if !gates.isEmpty && !rows("gates").contains(where: { $0["project_id"] == project.id }) {
-                try await api.seedGates(shop, rows:gates)
-            }
-            do { try await api.sale(shop, id:project.id, amount:win && amount == fresh.amount ? nil : amount, win:win) }
+            do { try await api.sale(shop, project:project, action:action, amount:amount, reason:reason, gates:gates) }
             catch { await refreshAfterFailure(api); throw error }
             await reload(api)
+        } else if action == "lost" || action == "contacted" {
+            var next = data
+            try next.patch("projects", project.id, ["sales_status":action,"lost_reason":reason ?? ""], matching:[:])
+            try persist(next)
         } else {
             var next = data
             let value: Any = (amount ?? current.amount) as Any? ?? NSNull()
@@ -171,13 +216,18 @@ import SwiftUI
     }
 
     private func refreshAfterFailure(_ api: Remote) async {
+        let wasBusy = busy
+        busy = true
+        defer { busy = wasBusy }
         if let latest = try? await api.load(shop) { data = latest }
     }
 }
 
 private extension Snapshot {
     mutating func addRow(_ table: String, _ values: [String:Any]) {
-        let defaults: [String:Any] = ["id":UUID().uuidString, "created_at":Date().ISO8601Format()]
+        var defaults: [String:Any] = ["id":UUID().uuidString, "created_at":Date().ISO8601Format()]
+        if table == "projects" { defaults["sale_revision"] = UUID().uuidString }
+        if table == "schedule_events" { defaults["notes_revision"] = UUID().uuidString }
         tables?[table, default:[]].insert(ShopRow(defaults.merging(values) { _, new in new }), at:0)
     }
     mutating func patch(_ table: String, _ id: String, _ values: [String:Any], matching: [String:Any]) throws {
@@ -187,7 +237,10 @@ private extension Snapshot {
                   if let number = value as? NSNumber { return row.number(key) == number.decimalValue }
                   return row[key] == String(describing:value)
               }) else { throw Remote.Failure("This record changed. Refresh and try again.") }
-        tables?[table]?[index] = ShopRow(row.fields.merging(values) { _, new in new })
+        var fields = row.fields.merging(values) { _, new in new }
+        if table == "projects" { fields["sale_revision"] = UUID().uuidString }
+        if table == "schedule_events", values["notes"] != nil { fields["notes_revision"] = UUID().uuidString }
+        tables?[table]?[index] = ShopRow(fields)
     }
     mutating func callback(_ id: String, _ date: String, _ title: String) {
         addRow("tasks", ["project_id":id,"due_date":date,"title":title,"kind":"callback","status":"open"])

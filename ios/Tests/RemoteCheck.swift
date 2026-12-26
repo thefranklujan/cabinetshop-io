@@ -87,26 +87,44 @@ struct RemoteCheck {
             throw Remote.Failure("Free unexpectedly wrote inventory")
         } catch let error as Remote.Failure where error.message == "This action is unavailable." {}
         guard let other = saved.inquiries.first(where: { $0.id != inquiry.id }) else { throw Remote.Failure("Missing second inquiry") }
-        try await fresh.sale(shop, id: other.id, amount: nil, win: true)
+        func project(_ snapshot: Snapshot, _ id: String) throws -> ShopRow {
+            guard let row = snapshot.tables?["projects"]?.first(where: { $0.id == id }) else { throw Remote.Failure("Missing inquiry") }
+            return row
+        }
+        try await fresh.sale(shop,project:project(saved,other.id),action:"won")
         let won = try await fresh.load(shop)
         guard won.tables?["projects"]?.first(where: { $0.id == other.id })?.booked == true else { throw Remote.Failure("Free booking") }
         print("PASS Free booking and inventory restriction")
 
         try setLocalPlan("pro", id: shop.id, owner: fresh.userID)
         guard let pro = try await fresh.shops().first, pro.tier == .pro, pro.canWrite else { throw Remote.Failure("Pro membership") }
-        try await fresh.sale(pro, id: inquiry.id, amount: 24000, win: false)
+        try await fresh.sale(pro,project:project(won,inquiry.id),action:"estimate",amount:24000)
         #if PRODUCTION_TEST
         let secondPhone = await Workspace(key:"local." + UUID().uuidString)
         try await secondPhone.login(email,password)
         let previous = await secondPhone.job(inquiry.id)!
         #endif
-        try await fresh.sale(pro, id: inquiry.id, amount: 25200, win: false)
+        try await fresh.sale(pro,project:project(try await fresh.load(pro),inquiry.id),action:"estimate",amount:25200)
         #if PRODUCTION_TEST
         do {
             try await secondPhone.sale(previous,amount:24000,win:true)
             throw Remote.Failure("Stale quote accepted")
         } catch let failure as Remote.Failure where failure.message.contains("Someone updated") {}
         print("PASS second phone rejected an outdated quote")
+        guard let draft = await secondPhone.job(inquiry.id) else { throw Remote.Failure("Quote reload missing") }
+        try await fresh.sale(pro,project:draft,action:"details",details:["description":"Scope from web"])
+        do {
+            try await secondPhone.saveDetails("projects",original:draft,patch:["description":"Stale phone scope"])
+            throw Remote.Failure("Stale details accepted")
+        } catch let failure as Remote.Failure where failure.message.contains("record changed") {}
+        guard let latestScope = await secondPhone.job(inquiry.id), latestScope["description"] == "Scope from web"
+            else { throw Remote.Failure("Stale phone replaced the web scope") }
+        try await secondPhone.saveDetails("projects",original:latestScope,patch:["description":"Reviewed scope"])
+        do {
+            try await fresh.sale(pro,project:latestScope,action:"won")
+            throw Remote.Failure("Old web quote accepted")
+        } catch let failure as Remote.Failure where failure.message.contains("Someone updated") {}
+        print("PASS web scope versus native details and stale booking after native edit")
         #endif
         let estimate = try await fresh.load(pro)
         guard estimate.tables?["members"]?.contains(where: { $0["user_id"] == fresh.userID && $0["email"] == email && $0["role"] == "owner" }) == true,
@@ -117,7 +135,8 @@ struct RemoteCheck {
 
         try setLocalPlan("max", id: shop.id, owner: fresh.userID)
         guard let full = try await fresh.shops().first, full.tier == .full, full.canWrite else { throw Remote.Failure("Max membership") }
-        try await fresh.sale(full, id: inquiry.id, amount: nil, win: true)
+        let gates = [["gate_key":"design_approval","mode":"block","blocks_stage":"Materials"]]
+        try await fresh.sale(full,project:project(estimate,inquiry.id),action:"won",gates:gates)
         try await exerciseFloor(fresh, shop: full, job: inquiry.id)
 
         try setLocalPlan("starter", id: shop.id, owner: fresh.userID)
@@ -130,6 +149,25 @@ struct RemoteCheck {
               restored.tables?["tasks"]?.first(where: { $0["kind"] == "task" })?["owner_user_id"] == fresh.userID,
               restored.tables?["members"]?.first?["email"] == email else { throw Remote.Failure("Pilot reload") }
         print("PASS synthetic pilot preserves full access and saved work after sign-in")
+        #if PRODUCTION_TEST
+        await secondPhone.refresh()
+        guard let visit = await secondPhone.rows("schedule_events").first else { throw Remote.Failure("Missing visit") }
+        let newNote = "Keep this note • left & right, #1? + 3/8″"
+        try await fresh.write(pilot,"schedule_events",visit.id,["notes":newNote],matching:["notes_revision":visit["notes_revision"]])
+        do {
+            try await secondPhone.saveVisit(visit,type:visit["type"],date:tomorrow,notes:"Stale draft")
+            throw Remote.Failure("Overwrote visit")
+        } catch let failure as Remote.Failure where failure.message.contains("record changed") {}
+        guard let latest = await secondPhone.rows("schedule_events").first,
+              latest["notes"] == newNote, latest["date"] == visit["date"] else { throw Remote.Failure("Partial stale save or missing recovery") }
+        try await secondPhone.saveVisit(visit,type:visit["type"],date:tomorrow,notes:visit["notes"])
+        let moved = try await fresh.load(pilot).tables!["schedule_events"]!.first!
+        guard moved["notes"] == newNote, moved["date"] == tomorrow else { throw Remote.Failure("Reschedule lost notes") }
+        try await secondPhone.saveVisit(moved,type:moved["type"],date:tomorrow,notes:newNote + " / merged")
+        let merged = try await fresh.load(pilot).tables!["schedule_events"]!.first!
+        guard merged["notes"] == newNote + " / merged" else { throw Remote.Failure("Reviewed note retry") }
+        print("PASS second phone preserved newer notes, rejected partial save, rescheduled and merged on retry")
+        #endif
     }
 
     // This fixture connects through local.py's loopback psql only, constrained to the new owner and shop.
@@ -171,8 +209,6 @@ struct RemoteCheck {
             return row
         }
 
-        try await api.seedGates(shop, rows: [["project_id": job, "gate_key": "design_approval", "mode": "block",
-            "blocks_stage": "Materials", "status": "not_started"]])
         let first = try await api.load(shop)
         let project = try record(first, "projects"), gate = try record(first, "gates")
         guard project.booked, project.amount == 25200, project["stage"] == "Design" else { throw Remote.Failure("Won job") }
