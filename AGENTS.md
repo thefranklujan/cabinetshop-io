@@ -41,3 +41,7 @@ under `/platform/*`. `CLAUDE.md` is a symlink to this file.
 
 `.frankos.json` holds this repo's guard settings: `main` is a protected branch. It lists nothing
 more specific, so the global ask-first rules are the guide.
+
+## Native iPhone app
+
+Open `ios/CabinetShop.xcodeproj`, scheme CabinetShop, iOS 17+. Use Xcode’s default Derived Data or a path under `/tmp` because synced Documents metadata can break simulator signing. Test with the practice shop and the loopback-only Swift check in `ios/Tests/RemoteCheck.swift`. The default sign-in connects to live CabinetShop.io. Never submit test records there.
