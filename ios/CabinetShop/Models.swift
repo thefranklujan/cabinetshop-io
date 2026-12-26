@@ -4,6 +4,7 @@ struct Shop: Identifiable, Equatable {
     let id: String
     let name: String
     let canWrite: Bool
+    var tier: Tier = .full
 }
 
 struct Contact: Identifiable, Codable {
@@ -29,6 +30,7 @@ struct Callback: Identifiable, Codable {
 }
 
 struct Snapshot: Codable {
+    var tables: [String:[ShopRow]]?
     var contacts: [Contact] = []
     var inquiries: [Inquiry] = []
     var callbacks: [Callback] = []
@@ -84,5 +86,81 @@ extension Snapshot {
             }
         }
         return sample
+    }
+}
+
+enum Tier: String {
+    case free, pro, full
+    init(plan: String, paidThrough: String?) {
+        let today = String(Date().ISO8601Format().prefix(10))
+        switch plan {
+        case "starter", "shop", "scale": self = .full
+        case "pro", "max":
+            self = (paidThrough ?? "") < today ? .free : plan == "max" ? .full : .pro
+        default: self = .free
+        }
+    }
+    var tables: [String] {
+        var names = ["clients", "projects", "tasks"]
+        if self != .free { names.append("activity") }
+        if self == .full {
+            names += ["materials","purchase_orders","cut_list_items","schedule_events","invoices",
+                      "time_entries","messages","gates","checklist_items"]
+        }
+        return names
+    }
+}
+
+struct ShopRow: Identifiable, Codable {
+    let fields: [String:Any]
+    init(_ fields: [String:Any]) { self.fields = fields }
+    var id: String { self["id"] }
+    subscript(_ key: String) -> String {
+        fields[key] as? String ?? (fields[key] as? NSNumber)?.stringValue ?? ""
+    }
+    func number(_ key: String) -> Decimal { Decimal(string: self[key], locale: Locale(identifier:"en_US_POSIX")) ?? 0 }
+    func flag(_ key: String) -> Bool { fields[key] as? Bool ?? false }
+    func array(_ key: String) -> [ShopRow] { (fields[key] as? [[String:Any]] ?? []).map(ShopRow.init) }
+    func object(_ key: String) -> ShopRow? { (fields[key] as? [String:Any]).map(ShopRow.init) }
+    var booked: Bool { self["sales_status"] == "won" || (self["sales_status"].isEmpty && self["stage"] != "Quote") }
+    var open: Bool { !booked && self["sales_status"] != "lost" }
+    var amount: Decimal? {
+        let key = booked && !self["won_amount"].isEmpty ? "won_amount" : "contract_total"
+        return self[key].isEmpty ? nil : number(key)
+    }
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(JSONSerialization.data(withJSONObject: fields))
+    }
+    init(from decoder: Decoder) throws {
+        let bytes = try decoder.singleValueContainer().decode(Data.self)
+        guard let dict = try JSONSerialization.jsonObject(with: bytes) as? [String:Any] else { throw CocoaError(.coderInvalidValue) }
+        fields = dict
+    }
+}
+
+extension Snapshot {
+    mutating func indexRows() {
+        guard let tables else { return }
+        contacts = (tables["clients"] ?? []).map { Contact(id:$0.id, name:$0["name"], phone:$0["phone"], email:$0["email"]) }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        inquiries = (tables["projects"] ?? []).map { Inquiry(id:$0.id, clientID:$0["client_id"], name:$0["name"], notes:$0["description"], open:$0.open) }
+        callbacks = (tables["tasks"] ?? []).filter {
+            $0["kind"] == "callback" && ["open","in_progress"].contains($0["status"]) && !$0["project_id"].isEmpty
+        }.map { Callback(id:$0.id, projectID:$0["project_id"], date:$0["due_date"], title:$0["title"]) }.sorted { $0.date < $1.date }
+    }
+}
+
+enum Estimate {
+    // Materials, hardware, hours, hourly cost and markup percent.
+    static func total(_ inputs: [Decimal]) -> Decimal? {
+        guard inputs.count == 5, inputs.allSatisfy({ $0 >= 0 }),
+              (inputs[2] == 0) == (inputs[3] == 0) else { return nil }
+        let base = inputs[0] + inputs[1] + inputs[2] * inputs[3]
+        guard base > 0 else { return nil }
+        var value = base * (1 + inputs[4] / 100)
+        var rounded = Decimal.zero
+        NSDecimalRound(&rounded,&value,2,.plain)
+        return rounded < 10000000000 ? rounded : nil
     }
 }

@@ -101,7 +101,9 @@ private struct CallCard: View {
                         .foregroundStyle(overdue ? Color.red : Color.secondary)
                 }
             }
-            Text(inquiry?.name ?? "Inquiry").font(.subheadline.weight(.medium))
+            NavigationLink { JobDetail(jobID:task.projectID) } label: {
+                Label(inquiry?.name ?? "Inquiry", systemImage:"folder").font(.subheadline.weight(.medium))
+            }
             Text(task.title).font(.subheadline).foregroundStyle(.secondary)
             if let notes = inquiry?.notes, !notes.isEmpty && notes != task.title {
                 Text(notes).font(.footnote).foregroundStyle(.secondary)
