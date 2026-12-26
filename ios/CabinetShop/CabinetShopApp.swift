@@ -6,7 +6,7 @@ struct CabinetShopApp: App {
     var body: some Scene {
         WindowGroup {
             ShopTabs()
-                .id(workspace.shop.id)
+                .id(workspace.shop.id + workspace.shop.tier.rawValue)
                 .environment(workspace)
                 .tint(.shopAccent)
         }
@@ -38,6 +38,14 @@ struct ShopTabs: View {
                 .tag(0)
             NavigationStack { Contacts(sheet: $sheet) }
                 .tabItem { Label("Contacts", systemImage: "person.2.fill") }.tag(1)
+            if store.shop.tier != .free {
+                NavigationStack { JobsView(sheet: $sheet) }
+                    .tabItem { Label("Jobs", systemImage:"briefcase.fill") }.tag(3)
+            }
+            if store.shop.tier == .full {
+                NavigationStack { ShopFloor() }
+                    .tabItem { Label("Shop", systemImage:"hammer.fill") }.tag(4)
+            }
             NavigationStack { SettingsPage(sheet: $sheet) }
                 .tabItem { Label("Settings", systemImage: "gearshape.fill") }.tag(2)
         }
@@ -136,16 +144,23 @@ struct Contacts: View {
                                     Button("Add inquiry", systemImage: "plus") { sheet = .add(contact) }
                                 }
                             }
-                            Section("Inquiries") {
+                            if let client = store.rows("clients").first(where: { $0.id == contact.id }) {
+                                Section {
+                                    if !client["address"].isEmpty { Text(client["address"]).textSelection(.enabled) }
+                                    if !client["notes"].isEmpty { Text(client["notes"]) }
+                                    if store.shop.canWrite { NavigationLink("Edit contact") { ContactEditor(client:client) } }
+                                }
+                            }
+                            Section("Inquiries and jobs") {
                                 ForEach(store.data.inquiries.filter { $0.clientID == contact.id }) { inquiry in
                                     VStack(alignment: .leading, spacing: 6) {
-                                        Text(inquiry.name).bold()
+                                        NavigationLink(inquiry.name) { JobDetail(jobID:inquiry.id) }.bold()
                                         if !inquiry.notes.isEmpty { Text(inquiry.notes).foregroundStyle(.secondary) }
                                         ForEach(store.data.callbacks.filter { $0.projectID == inquiry.id }) { task in
                                             Text(task.title + " · " + Day.label(task.date)).font(.subheadline)
                                         }
                                         if store.shop.canWrite && inquiry.open && !store.data.callbacks.contains(where: { $0.projectID == inquiry.id }) {
-                                            Button("Schedule callback") { sheet = .schedule(inquiry) }
+                                            Button("Schedule callback") { sheet = .schedule(inquiry) }.buttonStyle(.borderless)
                                         }
                                     }
                                 }

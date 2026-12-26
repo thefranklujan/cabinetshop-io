@@ -41,7 +41,7 @@ final class Remote {
         }
 
         func fetch<T: Decodable>(_ path: String, token: String? = nil, method: String = "GET",
-                                 body: [String: Any]? = nil) async throws -> T {
+                                 body: Any? = nil) async throws -> T {
             guard let url = URL(string: origin + path) else { throw URLError(.badURL) }
             var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
             request.httpMethod = method
@@ -54,7 +54,10 @@ final class Remote {
             }
             let (data, response) = try await Remote.session.data(for: request)
             switch (response as? HTTPURLResponse)?.statusCode ?? 0 {
-            case 200..<300: return try JSONDecoder().decode(T.self, from: data)
+            case 200..<300:
+                if T.self == [ShopRow].self, let records = try JSONSerialization.jsonObject(with:data) as? [[String:Any]],
+                   let typed = records.map(ShopRow.init) as? T { return typed }
+                return try JSONDecoder().decode(T.self, from: data)
             case 429: throw Failure("Too many attempts. Wait a moment and try again.")
             case 400...403 where token == nil:
                 throw Failure("Check your email and password and confirm your email before signing in.")
@@ -100,38 +103,66 @@ final class Remote {
 
     func shops() async throws -> [Shop] {
         struct Membership: Decodable {
-            struct Workspace: Decodable { let id, name: String }
+            struct Workspace: Decodable { let id, name, plan: String; let paid_through: String? }
             let role: String
             let workspaces: Workspace?
         }
         let memberships: [Membership] = try await rows(
-            "workspace_members?select=role,workspaces(id,name)&user_id=eq.\(credentials.user.id)&order=joined_at,workspace_id")
+            "workspace_members?select=role,workspaces(id,name,plan,paid_through)&user_id=eq.\(credentials.user.id)&order=joined_at,workspace_id")
         return memberships.compactMap { member in
             guard let shop = member.workspaces else { return nil }
-            return Shop(id: shop.id, name: shop.name, canWrite: ["owner", "admin", "member"].contains(member.role))
+            return Shop(id: shop.id, name: shop.name, canWrite: ["owner", "admin", "member"].contains(member.role), tier: Tier(plan: shop.plan, paidThrough: shop.paid_through))
         }
     }
 
+    var userID: String { credentials.user.id }
+
     func load(_ shop: Shop) async throws -> Snapshot {
-        struct Client: Decodable { let id, name: String; let phone, email: String? }
-        struct Project: Decodable { let id, name: String; let client_id, description, sales_status: String? }
-        struct Call: Decodable { let id, project_id, title: String; let due_date: String? }
-
-        let scope = "workspace_id=eq.\(shop.id)"
-        async let clients: [Client] = rows("clients?\(scope)&select=id,name,phone,email&order=name,id")
-        async let projects: [Project] = rows("projects?\(scope)&select=id,client_id,name,description,sales_status&order=created_at.desc,id")
-        async let tasks: [Call] = rows("tasks?\(scope)&select=id,project_id,title,due_date&kind=eq.callback&status=in.(open,in_progress)&project_id=not.is.null&order=due_date,id")
-
-        let callbacks = try await tasks.map { Callback(id: $0.id, projectID: $0.project_id, date: $0.due_date ?? "", title: $0.title) }
-        let pending = Set(callbacks.map(\.projectID))
-        let inquiries: [Inquiry] = try await projects.compactMap { project in
-            let open = project.sales_status.map { $0 != "won" && $0 != "lost" } ?? false
-            guard open || pending.contains(project.id) else { return nil }
-            return Inquiry(id: project.id, clientID: project.client_id ?? "", name: project.name,
-                           notes: project.description ?? "", open: open)
+        var tables = [String:[ShopRow]]()
+        try await withThrowingTaskGroup(of: (String,[ShopRow]).self) { group in
+            for name in shop.tier.tables {
+                group.addTask {
+                    let records: [ShopRow] = try await self.rows("\(name)?workspace_id=eq.\(shop.id)&order=id")
+                    return (name, records)
+                }
+            }
+            for try await (key, value) in group { tables[key] = value }
         }
-        let contacts = try await clients.map { Contact(id: $0.id, name: $0.name, phone: $0.phone ?? "", email: $0.email ?? "") }
-        return Snapshot(contacts: contacts, inquiries: inquiries, callbacks: callbacks)
+        if shop.tier != .free {
+            let members: [ShopRow] = try await endpoint.fetch("/rest/v1/rpc/workspace_member_emails",
+                token: credentials.access_token, method: "POST", body: ["ws":shop.id])
+            tables["members"] = members
+        }
+        var snapshot = Snapshot(tables: tables)
+        snapshot.indexRows()
+        return snapshot
+    }
+
+    func write(_ shop: Shop, _ table: String, _ id: String?, _ values: [String:Any], matching: [String:Any] = [:]) async throws {
+        guard shop.canWrite, shop.tier.tables.contains(table) else { throw Failure("This action is unavailable.") }
+        var path = "/rest/v1/" + table + "?select=id"
+        var body = values
+        body.removeValue(forKey: "workspace_id")
+        body.removeValue(forKey: "id")
+        if let id {
+            path += "&id=eq.\(id)&workspace_id=eq.\(shop.id)"
+            for (column, value) in matching {
+                let encoded = String(describing:value).addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+                path += "&" + column + "=" + (value is NSNull ? "is.null" : "eq." + encoded)
+            }
+        } else { body["workspace_id"] = shop.id }
+        let receipt: [ShopRow] = try await endpoint.fetch(path, token: credentials.access_token,
+            method: id == nil ? "POST" : "PATCH", body: body)
+        guard receipt.count == 1 else { throw Failure("This record changed. Refresh and try again.") }
+    }
+
+    func sale(_ shop: Shop, id: String, amount: Decimal?, win: Bool) async throws {
+        guard shop.canWrite, shop.tier != .free || (win && amount == nil) else { throw Failure("Check your shop access.") }
+        var body: [String:Any] = ["p_project":id, "p_amount":amount as Any? ?? NSNull()]
+        if !win { body["p_sent"] = Day.key() }
+        let ok: Bool = try await endpoint.fetch("/rest/v1/rpc/" + (win ? "mark_project_won" : "revise_estimate"),
+            token: credentials.access_token, method: "POST", body: body)
+        guard ok else { throw Failure("This job changed. Refresh before trying again.") }
     }
 
     func add(_ draft: Draft, shop: Shop) async throws {
@@ -165,5 +196,14 @@ final class Remote {
             "workspace_id": shop.id, "project_id": project, "kind": "callback", "title": "Call back",
             "due_date": date, "owner_user_id": credentials.user.id
         ])
+    }
+}
+
+extension Remote {
+    func seedGates(_ shop: Shop, rows: [[String:Any]]) async throws {
+        guard shop.tier == .full, shop.canWrite else { throw Failure("No production access.") }
+        let body = rows.map { $0.merging(["workspace_id":shop.id]) { _, new in new } }
+        let _: [ShopRow] = try await endpoint.fetch("/rest/v1/gates?select=id", token: credentials.access_token,
+            method:"POST", body:body)
     }
 }
