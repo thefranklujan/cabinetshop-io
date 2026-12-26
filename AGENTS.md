@@ -6,11 +6,13 @@ surfaces in one Next.js app: the marketing site, the shop app under `/app/*`, an
 under `/platform/*`. `CLAUDE.md` is a symlink to this file.
 
 - **Repo:** thefranklujan/cabinetshop-io
-- **Production:** cabinetshop.io. A push to `main` deploys nothing today: the live build was
-  uploaded by hand in July 2026, and the Vercel project (`app`, team craftedkitchens) is linked to
-  a different repo (`homeowners-rep`). Checked 2026-11-26: GitHub shows no deployments for this
-  repo. Any `vercel --prod` run, and any repair of that link, waits for Frank; once the link is
-  repaired a push to `main` will deploy, so update this line and the headquarters list then.
+- **Production:** cabinetshop.io. On 2026-12-26 Frank approved both December migrations and
+  the manual Free launch from `36a36cf` (Vercel `dpl_6RXjcqhYuPU7UVfYC8AimT17KcoH`).
+  All three Starter pilots kept full access. Pro and Max are inquiry-only.
+  A push to `main` deploys nothing today. Vercel project `craftedkitchens/app` is linked to
+  `homeowners-rep`. Future production releases and any repair of that link wait for Frank.
+  Deploy from a clean export of tracked app files to keep the local Supabase stack out of uploads.
+  Once the link is repaired, update this line and the headquarters list.
   If this Mac shows domain parking, check authoritative DNS and fetch the branded HTTPS page at that address before reporting an outage.
 - **Database changes** reach production as reviewed SQL applied to the Supabase project, with the
   migration and its rollback kept in `supabase/migrations/`. Changing the live database waits for
