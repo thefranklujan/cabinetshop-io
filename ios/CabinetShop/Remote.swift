@@ -156,13 +156,20 @@ final class Remote {
         guard receipt.count == 1 else { throw Failure("This record changed. Refresh and try again.") }
     }
 
-    func sale(_ shop: Shop, id: String, amount: Decimal?, win: Bool) async throws {
-        guard shop.canWrite, shop.tier != .free || (win && amount == nil) else { throw Failure("Check your shop access.") }
-        var body: [String:Any] = ["p_project":id, "p_amount":amount as Any? ?? NSNull()]
-        if !win { body["p_sent"] = Day.key() }
-        let ok: Bool = try await endpoint.fetch("/rest/v1/rpc/" + (win ? "mark_project_won" : "revise_estimate"),
-            token: credentials.access_token, method: "POST", body: body)
-        guard ok else { throw Failure("This job changed. Refresh before trying again.") }
+    func sale(_ shop: Shop, project: ShopRow, action: String, amount: Decimal? = nil,
+              reason: String? = nil, gates: [[String:Any]] = [], details: [String:Any] = [:]) async throws {
+        guard shop.canWrite, project["workspace_id"] == shop.id else { throw Failure("Check your shop access.") }
+        guard UUID(uuidString:project["sale_revision"]) != nil else {
+            throw Failure("This shop needs the editing update. Refresh before saving.")
+        }
+        let body: [String:Any] = [
+            "p_workspace":shop.id, "p_project":project.id, "p_revision":project["sale_revision"],
+            "p_action":action, "p_amount":amount as Any? ?? NSNull(), "p_sent":Day.key(),
+            "p_reason":reason as Any? ?? NSNull(), "p_gates":gates, "p_details":details
+        ]
+        let saved: UUID? = try await endpoint.fetch("/rest/v1/rpc/save_sale_checked",
+            token:credentials.access_token, method:"POST", body:body)
+        guard saved != nil else { throw Failure("Someone updated this inquiry or your access changed. Review it before saving.") }
     }
 
     func add(_ draft: Draft, shop: Shop) async throws {
@@ -196,14 +203,5 @@ final class Remote {
             "workspace_id": shop.id, "project_id": project, "kind": "callback", "title": "Call back",
             "due_date": date, "owner_user_id": credentials.user.id
         ])
-    }
-}
-
-extension Remote {
-    func seedGates(_ shop: Shop, rows: [[String:Any]]) async throws {
-        guard shop.tier == .full, shop.canWrite else { throw Failure("No production access.") }
-        let body = rows.map { $0.merging(["workspace_id":shop.id]) { _, new in new } }
-        let _: [ShopRow] = try await endpoint.fetch("/rest/v1/gates?select=id", token: credentials.access_token,
-            method:"POST", body:body)
     }
 }

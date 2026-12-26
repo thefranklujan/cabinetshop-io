@@ -145,7 +145,7 @@ struct JobDetail: View {
                 if row["sales_status"] == "new" {
                     Button("Mark contacted") {
                         Task {
-                            do { try await store.update("projects",jobID,["sales_status":"contacted"],matching:["sales_status":"new"]) }
+                            do { try await store.saveSale(row,action:"contacted") }
                             catch { store.error = error.localizedDescription }
                         }
                     }.disabled(store.busy)
@@ -240,6 +240,37 @@ private struct SaleForm: View {
         _quote = State(initialValue:project.amount?.formatted(.number.grouping(.never)) ?? "")
     }
 
+    private var conflict: ShopRow? {
+        guard let current = store.job(project.id), current["sale_revision"] != project["sale_revision"] else { return nil }
+        return current
+    }
+
+    private func compare(_ saved: ShopRow) -> some View {
+        Section("Latest saved inquiry") {
+            Label("Inquiry changed",systemImage:"exclamationmark.triangle").font(.headline)
+            Text(saved["name"] + " · " + saved.statusLabel)
+            if !saved["description"].isEmpty { Text(saved["description"]).textSelection(.enabled) }
+            if store.shop.tier != .free {
+                LabeledContent("Saved amount", value:saved.amount?.price ?? "Unpriced")
+            }
+            if saved.open && saved["client_id"] == project["client_id"] {
+                Text("Your draft is still above. Check the saved version before continuing.")
+                Button("Keep my draft for review") {
+                    project = saved
+                    error = ""
+                }
+                if showAmount {
+                    Button("Use saved amount") {
+                        project = saved
+                        calculate = false
+                        quote = saved.amount?.formatted(.number.grouping(.never)) ?? ""
+                        error = ""
+                    }
+                }
+            } else { Text("This inquiry is closed or the contact changed. Return to the job to review it.") }
+        }
+    }
+
     private var showAmount: Bool { action != .lose && store.shop.tier != .free }
     private var total: Decimal? {
         if !showAmount { return nil }
@@ -273,9 +304,10 @@ private struct SaleForm: View {
                 }
                 LabeledContent("Total",value:total?.price ?? "Enter a valid amount")
             }
+            if let conflict { compare(conflict) }
             Section {
                 Button(action.rawValue) { Task { await save() } }
-                    .disabled(store.busy || (showAmount && total == nil && !(action == .win && quote.isEmpty)) ||
+                    .disabled(store.busy || conflict != nil || (showAmount && total == nil && !(action == .win && quote.isEmpty)) ||
                               (action == .estimate && total == project.amount))
                 if !error.isEmpty { Text(error).foregroundStyle(.red) }
             } footer: {
@@ -287,8 +319,7 @@ private struct SaleForm: View {
     private func save() async {
         do {
             if action == .lose {
-                try await store.update("projects",project.id,["sales_status":"lost","lost_reason":reason],
-                    matching:["sales_status":project.fields["sales_status"] ?? NSNull()])
+                try await store.saveSale(project, action:"lost", reason:reason)
             } else { try await store.sale(project,amount:total,win:action == .win) }
             dismiss()
         } catch { self.error = error.localizedDescription }

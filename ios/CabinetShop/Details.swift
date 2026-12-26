@@ -125,15 +125,15 @@ private struct DetailSave: ViewModifier {
         saving = true
         defer { saving = false }
         do {
-            // Keep personal contact information and measurement notes out of URL query parameters.
-            var matching = [String: Any]()
-            for key in ["client_id", "decision_date", "start_date", "due_date", "priority", "cabinet_count", "square_feet"]
-                where patch[key] != nil {
-                matching[key] = current.fields[key] ?? NSNull()
-            }
-            try await store.update(table, draft.original.id, patch, matching: matching)
+            try await store.saveDetails(table, original:draft.original, patch:patch)
             dismiss()
-        } catch { failure = error.localizedDescription }
+        } catch {
+            if table == "projects", let latest = store.job(draft.original.id),
+               latest["sale_revision"] != draft.original["sale_revision"] {
+                failure = "The inquiry changed. Your draft is still here. Copy edits before reopening.\n\nSaved job · " +
+                    latest["name"] + "\n" + latest["description"]
+            } else { failure = error.localizedDescription }
+        }
     }
 }
 

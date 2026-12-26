@@ -41,6 +41,7 @@ export type Project = {
   paid: number;
   /** null on rows created before sales tracking (see src/lib/sales.ts) */
   salesStatus?: SalesStatus | null;
+  saleRevision?: string;
   leadSource?: string;
   estimateSentAt?: string;
   decisionDate?: string;
